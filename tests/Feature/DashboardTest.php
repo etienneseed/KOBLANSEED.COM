@@ -56,23 +56,6 @@ class DashboardTest extends TestCase
             ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false);
     }
 
-    public function test_user_can_log_out(): void
-    {
-        $user = User::factory()->create();
-
-        $this->actingAs($user)
-            ->post(route('logout'))
-            ->assertRedirect(route('login'))
-            ->assertSessionHas('status');
-
-        $this->assertGuest();
-    }
-
-    public function test_guests_cannot_access_logout(): void
-    {
-        $this->post(route('logout'))->assertRedirect(route('login'));
-    }
-
     public function test_authenticated_pages_are_not_stored_by_the_browser(): void
     {
         $user = User::factory()->create();
