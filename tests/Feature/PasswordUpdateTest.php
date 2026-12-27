@@ -78,4 +78,16 @@ class PasswordUpdateTest extends TestCase
             'password_confirmation' => 'NewPassword123',
         ])->assertRedirect(route('login'));
     }
+
+    public function test_other_sessions_are_signed_out_when_the_password_changes(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('dashboard'))->assertOk();
+
+        $user->forceFill(['password' => 'ChangedElsewhere123'])->save();
+
+        $this->get(route('dashboard'))->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
 }
