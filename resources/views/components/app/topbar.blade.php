@@ -13,7 +13,7 @@
     <div class="dropdown ms-auto">
         <button class="btn user-menu-toggle dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"
                 aria-label="Account menu for {{ $user->name }}">
-            <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+            <span class="avatar" aria-hidden="true">{{ $user->initial }}</span>
             <span class="d-none d-sm-inline text-truncate user-menu-name">{{ $user->name }}</span>
         </button>
         <ul class="dropdown-menu dropdown-menu-end shadow-sm">
