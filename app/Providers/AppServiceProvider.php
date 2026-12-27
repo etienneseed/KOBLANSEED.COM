@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Closure;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -21,6 +22,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Generate https:// links (including password reset emails) in production even behind a
+        // proxy that terminates HTTPS. The host is already limited to APP_URL's domain by trustHosts().
+        if ($this->app->isProduction() && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+
         Password::defaults(fn () => Password::min(8)->letters()->mixedCase()->numbers()->rules([
             // bcrypt ignores everything after the first 72 bytes.
             function (string $attribute, mixed $value, Closure $fail) {
