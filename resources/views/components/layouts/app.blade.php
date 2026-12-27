@@ -25,9 +25,7 @@
                 {{ $slot }}
             </main>
 
-            <footer class="app-footer">
-                &copy; {{ now()->year }} {{ config('app.name') }}
-            </footer>
+            <x-brand.footer />
         </div>
     </div>
 

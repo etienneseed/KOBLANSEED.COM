@@ -1,4 +1,4 @@
-<x-layouts.public title="Video gallery" subtitle="Videos shared by our members.">
+<x-layouts.public title="Video gallery" icon="videos" subtitle="Videos shared by our members.">
     @if ($videos->isEmpty())
         <x-empty-state icon="bi-camera-video" title="No videos yet">Approved public videos will appear here.</x-empty-state>
     @else

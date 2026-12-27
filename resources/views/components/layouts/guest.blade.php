@@ -3,10 +3,7 @@
 <x-layouts.base :title="$title" body-class="auth-body">
     <main class="auth-wrapper">
         <div class="auth-container">
-            <a href="{{ url('/') }}" class="auth-brand">
-                <x-app.logo />
-                <span>{{ config('app.name') }}</span>
-            </a>
+            <x-brand.logo variant="auth" class="auth-brand" eager />
 
             <div class="card auth-card">
                 <div class="card-body">

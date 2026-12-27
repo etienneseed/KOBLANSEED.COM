@@ -1,4 +1,4 @@
-<x-layouts.public :title="$media->title">
+<x-layouts.public :title="$media->title" :icon="$media->isPhoto() ? 'photos' : 'videos'">
     <x-slot:hero>
         <nav aria-label="breadcrumb" class="mb-3">
             <ol class="breadcrumb mb-0">

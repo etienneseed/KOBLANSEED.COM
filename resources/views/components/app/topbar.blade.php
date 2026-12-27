@@ -8,7 +8,7 @@
         <i class="bi bi-list" aria-hidden="true"></i>
     </button>
 
-    <span class="topbar-title d-lg-none">{{ $title }}</span>
+    <x-brand.logo variant="topbar" class="d-lg-none" eager />
 
     <div class="dropdown ms-auto">
         <button class="btn user-menu-toggle dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"

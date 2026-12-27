@@ -6,15 +6,19 @@
 /* ---------- Theme tokens ---------- */
 :root {
     --app-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --app-primary: #2563eb;
-    --app-primary-hover: #1d4ed8;
-    --app-primary-rgb: 37, 99, 235;
+    /* Brand colours from the koblanseed.com logo: navy primary, gold accent. */
+    --app-primary: #01214c;
+    --app-primary-hover: #0b3a7a;
+    --app-primary-rgb: 1, 33, 76;
+    --app-accent: #e09a05;
+    --app-accent-hover: #c48504;
+    --app-accent-rgb: 224, 154, 5;
     --app-surface: #ffffff;
-    --app-background: #f4f6fb;
+    --app-background: #f6f7f9;
     --app-border: #e3e8f0;
     --app-text: #1e293b;
     --app-muted: #64748b;
-    --app-sidebar-bg: #0f172a;
+    --app-sidebar-bg: #01214c;
     --app-sidebar-text: #cbd5e1;
     --app-sidebar-width: 260px;
     --app-radius: 0.75rem;
@@ -41,6 +45,7 @@ body {
 h1, h2, h3, h4, h5, h6 {
     font-weight: 600;
     letter-spacing: -0.01em;
+    color: var(--app-primary);
 }
 
 a {
@@ -194,16 +199,96 @@ a:hover {
 }
 
 /* ---------- Brand ---------- */
-.brand-mark {
+.brand-logo-link {
     display: inline-flex;
     align-items: center;
+    flex-shrink: 0;
+    line-height: 0;
+}
+
+/* Fixed heights with auto width keep the logo's original 3:2 proportions. */
+.brand-logo {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+}
+
+.brand-logo-header .brand-logo { height: 64px; }
+.brand-logo-topbar .brand-logo { height: 44px; }
+.brand-logo-auth .brand-logo { width: 260px; }
+
+.brand-logo-auth {
+    padding: 0.5rem 1rem;
+    border-radius: var(--app-radius);
+    background-color: #fff;
+    box-shadow: var(--app-shadow);
+}
+.brand-logo-hero .brand-logo { width: min(420px, 100%); }
+.brand-logo-footer .brand-logo { height: 60px; }
+
+.brand-logo-sidebar {
+    flex: 1;
     justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 0.6rem;
-    background: linear-gradient(135deg, var(--app-primary), #7c3aed);
-    color: #fff;
-    font-size: 1.15rem;
+    padding: 0.25rem;
+    border-radius: var(--app-radius);
+    background-color: #fff;
+}
+
+.brand-logo-sidebar .brand-logo { width: 200px; }
+
+@media (max-width: 575.98px) {
+    .brand-logo-header .brand-logo { height: 48px; }
+}
+
+.btn-accent {
+    --bs-btn-color: var(--app-primary);
+    --bs-btn-bg: var(--app-accent);
+    --bs-btn-border-color: var(--app-accent);
+    --bs-btn-hover-color: var(--app-primary);
+    --bs-btn-hover-bg: var(--app-accent-hover);
+    --bs-btn-hover-border-color: var(--app-accent-hover);
+    --bs-btn-active-color: var(--app-primary);
+    --bs-btn-active-bg: var(--app-accent-hover);
+    --bs-btn-active-border-color: var(--app-accent-hover);
+    --bs-btn-focus-shadow-rgb: var(--app-accent-rgb);
+    font-weight: 600;
+}
+
+.nav-pills {
+    --bs-nav-pills-link-active-bg: var(--app-primary);
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--app-primary);
+    border-bottom-color: var(--bs-body-bg);
+    box-shadow: inset 0 3px 0 var(--app-accent);
+}
+
+.pagination {
+    --bs-pagination-color: var(--app-primary);
+    --bs-pagination-hover-color: var(--app-primary-hover);
+    --bs-pagination-focus-color: var(--app-primary-hover);
+    --bs-pagination-focus-box-shadow: 0 0 0 0.25rem rgba(var(--app-primary-rgb), 0.2);
+    --bs-pagination-active-bg: var(--app-primary);
+    --bs-pagination-active-border-color: var(--app-primary);
+}
+
+.progress-bar {
+    background-color: var(--app-accent);
+}
+
+.form-select:focus {
+    border-color: rgba(var(--app-primary-rgb), 0.5);
+    box-shadow: 0 0 0 0.2rem rgba(var(--app-primary-rgb), 0.15);
+}
+
+.brand-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+    background-color: var(--app-surface);
 }
 
 /* ---------- Guest (auth) layout ---------- */
@@ -363,8 +448,13 @@ a:hover {
 }
 
 .sidebar-link.active {
-    background-color: var(--app-primary);
+    background-color: rgba(var(--app-accent-rgb), 0.16);
     color: #fff;
+    box-shadow: inset 3px 0 0 var(--app-accent);
+}
+
+.sidebar-link.active .bi {
+    color: var(--app-accent);
 }
 
 .sidebar-footer {
@@ -461,9 +551,14 @@ a:hover {
     gap: 1rem;
     padding: 1.5rem 1.75rem;
     border-radius: var(--app-radius);
-    background: linear-gradient(135deg, var(--app-primary), #7c3aed);
+    background: linear-gradient(135deg, var(--app-primary), var(--app-primary-hover));
+    border-bottom: 4px solid var(--app-accent);
     color: #fff;
     box-shadow: var(--app-shadow);
+}
+
+.welcome-banner :is(h1, h2, h3) {
+    color: inherit;
 }
 
 .welcome-banner p {
@@ -473,7 +568,7 @@ a:hover {
 
 .welcome-icon {
     font-size: 2.75rem;
-    opacity: 0.6;
+    color: var(--app-accent);
 }
 
 .stat-icon {
@@ -544,28 +639,35 @@ a:hover {
 }
 
 .public-navbar {
-    background-color: var(--app-sidebar-bg);
-    padding: 0.75rem 0;
+    background-color: var(--app-surface);
+    border-bottom: 3px solid var(--app-accent);
+    box-shadow: var(--app-shadow);
+    padding: 0.35rem 0;
 }
 
 .public-navbar .navbar-brand {
     padding: 0;
+    margin-right: 1.5rem;
 }
 
 .public-navbar .nav-link {
-    color: rgba(255, 255, 255, 0.75);
+    color: rgba(var(--app-primary-rgb), 0.75);
     font-weight: 500;
 }
 
 .public-navbar .nav-link:hover,
 .public-navbar .nav-link:focus-visible,
 .public-navbar .nav-link.active {
-    color: #fff;
+    color: var(--app-primary);
+}
+
+.public-navbar .nav-link.active {
+    box-shadow: inset 0 -2px 0 var(--app-accent);
 }
 
 .public-navbar .navbar-toggler {
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.3);
+    color: var(--app-primary);
+    border-color: rgba(var(--app-primary-rgb), 0.25);
     font-size: 1.4rem;
 }
 
@@ -575,11 +677,11 @@ a:hover {
 }
 
 .public-hero {
-    padding: 2.5rem 2rem;
+    padding: 2rem;
     margin-bottom: 2rem;
     border-radius: var(--app-radius);
-    background: linear-gradient(135deg, var(--app-primary), #7c3aed);
-    color: #fff;
+    border-bottom: 4px solid var(--app-accent);
+    background-color: var(--app-surface);
     box-shadow: var(--app-shadow);
 }
 
