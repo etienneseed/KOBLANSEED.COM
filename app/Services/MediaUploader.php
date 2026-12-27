@@ -139,7 +139,15 @@ class MediaUploader
         }
 
         $orientation = (int) (@exif_read_data($source)['Orientation'] ?? 1);
-        $angle = [3 => 180, 6 => 270, 8 => 90][$orientation] ?? 0;
+
+        // Orientations 2, 4, 5 and 7 are mirrored; imagerotate() angles are counter-clockwise.
+        if (in_array($orientation, [2, 7], true)) {
+            imageflip($image, IMG_FLIP_HORIZONTAL);
+        } elseif (in_array($orientation, [4, 5], true)) {
+            imageflip($image, IMG_FLIP_VERTICAL);
+        }
+
+        $angle = [3 => 180, 5 => 270, 6 => 270, 7 => 270, 8 => 90][$orientation] ?? 0;
 
         return $angle ? (imagerotate($image, $angle, 0) ?: $image) : $image;
     }

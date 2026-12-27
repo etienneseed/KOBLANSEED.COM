@@ -180,4 +180,30 @@ class PhotoUploadTest extends TestCase
         $this->actingAs($user)->post(route('media.photos.store'), ['photos' => [UploadedFile::fake()->image('3.jpg')], 'visibility' => 'public'])
             ->assertTooManyRequests();
     }
+
+    public function test_thumbnails_follow_exif_orientation_including_mirrored_photos(): void
+    {
+        $user = User::factory()->create();
+
+        // A 40x20 photo: red left half, blue right half.
+        $image = imagecreatetruecolor(40, 20);
+        imagefilledrectangle($image, 0, 0, 19, 19, (int) imagecolorallocate($image, 255, 0, 0));
+        imagefilledrectangle($image, 20, 0, 39, 19, (int) imagecolorallocate($image, 0, 0, 255));
+        ob_start();
+        imagejpeg($image, null, 100);
+        $jpeg = (string) ob_get_clean();
+
+        foreach ([2 => [40, 'blue'], 6 => [20, 'red'], 5 => [20, 'red'], 7 => [20, 'blue']] as $orientation => [$width, $topLeft]) {
+            $tiff = "II*\0".pack('V', 8).pack('v', 1).pack('vvVvv', 0x0112, 3, 1, $orientation, 0).pack('V', 0);
+            $exif = "Exif\0\0".$tiff;
+            $file = UploadedFile::fake()->createWithContent("o{$orientation}.jpg", substr($jpeg, 0, 2)."\xFF\xE1".pack('n', strlen($exif) + 2).$exif.substr($jpeg, 2));
+
+            $this->actingAs($user)->post(route('media.photos.store'), ['photos' => [$file], 'visibility' => 'public'])->assertSessionHasNoErrors();
+
+            $thumbnail = imagecreatefromstring(Storage::disk(config('media.disk'))->get(Media::latest('id')->first()->thumbnail_path));
+            $this->assertSame($width, imagesx($thumbnail), "Orientation {$orientation} width");
+            $rgb = imagecolorsforindex($thumbnail, imagecolorat($thumbnail, 2, 2));
+            $this->assertSame($topLeft, $rgb['red'] > $rgb['blue'] ? 'red' : 'blue', "Orientation {$orientation} top-left colour");
+        }
+    }
 }
