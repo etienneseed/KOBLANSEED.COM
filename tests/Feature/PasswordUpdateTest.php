@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -228,5 +229,27 @@ class PasswordUpdateTest extends TestCase
         ])->assertSessionHasErrors(['password' => 'The password must not be longer than 72 bytes.']);
 
         $this->assertTrue(Hash::check('password', $user->fresh()->password));
+    }
+
+    public function test_stored_sessions_are_cleared_when_the_password_changes(): void
+    {
+        config(['session.driver' => 'database']);
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+        DB::table('sessions')->insert([
+            ['id' => 'other-device', 'user_id' => $user->id, 'payload' => '', 'last_activity' => now()->getTimestamp()],
+            ['id' => 'someone-else', 'user_id' => $other->id, 'payload' => '', 'last_activity' => now()->getTimestamp()],
+        ]);
+
+        $this->actingAs($user)->put(route('password.update'), [
+            'current_password' => 'password',
+            'password' => 'NewPassword123',
+            'password_confirmation' => 'NewPassword123',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseMissing('sessions', ['id' => 'other-device']);
+        $this->assertDatabaseHas('sessions', ['id' => 'someone-else']);
+        $this->assertSame(1, DB::table('sessions')->where('user_id', $user->id)->count());
+        $this->assertDatabaseHas('sessions', ['id' => session()->getId(), 'user_id' => $user->id]);
     }
 }
