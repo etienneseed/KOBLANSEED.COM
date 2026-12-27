@@ -38,10 +38,21 @@ class ModerationController extends Controller
     {
         $validated = $request->validate([
             'status' => ['required', Rule::enum(MediaStatus::class)->only([MediaStatus::Approved, MediaStatus::Rejected])],
+            'revision' => ['required', 'string'],
         ]);
+
+        // The moderator decided on the version they saw; if the uploader edited it since, review it again.
+        if (! hash_equals($this->revision($media), $validated['revision'])) {
+            return back()->with('error', "\"{$media->title}\" was changed after you opened this page. Review the latest version and try again.");
+        }
 
         $media->forceFill(['status' => $validated['status']])->save();
 
         return back()->with('status', "\"{$media->title}\" was {$media->status->value}.");
+    }
+
+    public static function revision(Media $media): string
+    {
+        return (string) $media->updated_at?->getTimestamp();
     }
 }

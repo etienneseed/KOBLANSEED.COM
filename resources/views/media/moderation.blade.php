@@ -37,6 +37,7 @@
                                         @csrf
                                         @method('PATCH')
                                         <input type="hidden" name="status" value="approved">
+                                        <input type="hidden" name="revision" value="{{ \App\Http\Controllers\Media\ModerationController::revision($item) }}">
                                         <button type="submit" class="btn btn-success btn-sm" aria-label="Approve {{ $item->title }}">
                                             <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Approve
                                         </button>
@@ -47,6 +48,7 @@
                                         @csrf
                                         @method('PATCH')
                                         <input type="hidden" name="status" value="rejected">
+                                        <input type="hidden" name="revision" value="{{ \App\Http\Controllers\Media\ModerationController::revision($item) }}">
                                         <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Reject {{ $item->title }}">
                                             <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Reject
                                         </button>
