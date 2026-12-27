@@ -88,7 +88,7 @@ All settings come from environment variables in `.env`. `.env` is ignored by git
 - **How files are served:** every photo, thumbnail and video is served through the app at `/media/{id}/file` or `/media/{id}/thumbnail`. Public, approved media is served to everyone. Private, pending and rejected media is served only to its owner and administrators; everyone else gets a 404. Videos support HTTP range requests, so they can stream and seek.
 - **File names:** each file is saved under a random 40-character name, with an extension worked out from its detected content type. The uploaded file name is only stored as metadata, and is never used in a path.
 - **Deleting:** deleting an upload deletes its files. If saving an upload fails, any files already written are removed.
-- **Cloud storage:** set `MEDIA_DISK` to a configured cloud disk such as `s3`. Files are then served through short-lived signed URLs.
+- **Cloud storage:** install the adapter first (`composer require league/flysystem-aws-s3-v3 "^3.0"` for S3), configure the `AWS_*` variables, then set `MEDIA_DISK=s3`. Files are then served through short-lived signed URLs.
 
 ### Validation
 
