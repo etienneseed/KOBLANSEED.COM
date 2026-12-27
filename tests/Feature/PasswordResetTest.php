@@ -118,4 +118,25 @@ class PasswordResetTest extends TestCase
 
         $this->assertTrue(Hash::check('password', $user->fresh()->password));
     }
+
+    public function test_reset_link_requests_do_not_consume_the_reset_submission_limit(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+
+        for ($i = 0; $i < 6; $i++) {
+            $this->post(route('password.email'), ['email' => $user->email]);
+        }
+
+        $this->post(route('password.email'), ['email' => $user->email])->assertTooManyRequests();
+
+        $this->post(route('password.store'), [
+            'token' => Password::broker()->createToken($user),
+            'email' => $user->email,
+            'password' => 'NewPassword123',
+            'password_confirmation' => 'NewPassword123',
+        ])->assertRedirect(route('login'));
+
+        $this->assertTrue(Hash::check('NewPassword123', $user->fresh()->password));
+    }
 }
