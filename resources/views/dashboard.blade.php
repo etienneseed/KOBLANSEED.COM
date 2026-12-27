@@ -49,7 +49,7 @@
                 <div class="card-header">Profile</div>
                 <div class="card-body">
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        <span class="avatar avatar-lg" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                        <span class="avatar avatar-lg" aria-hidden="true">{{ $user->initial }}</span>
                         <div class="min-w-0">
                             <div class="fw-semibold text-truncate">{{ $user->name }}</div>
                             <div class="small text-muted text-truncate">{{ $user->email }}</div>

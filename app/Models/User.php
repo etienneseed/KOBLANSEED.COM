@@ -7,6 +7,7 @@ use App\Notifications\Auth\ResetPasswordNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -45,6 +46,16 @@ class User extends Authenticatable
             ->table(config('session.table'))
             ->where('user_id', $this->getKey())
             ->delete();
+    }
+
+    /**
+     * The first letter of the user's name, for avatars.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function initial(): Attribute
+    {
+        return Attribute::get(fn (): string => mb_strtoupper(mb_substr((string) $this->name, 0, 1)));
     }
 
     public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void

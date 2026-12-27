@@ -149,4 +149,15 @@ class AuthenticationTest extends TestCase
             ->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
             ->assertRedirect(route('dashboard'));
     }
+
+    public function test_one_ip_cannot_try_many_accounts_without_limit(): void
+    {
+        for ($i = 0; $i < 20; $i++) {
+            $this->post(route('login.store'), ['email' => "user{$i}@example.com", 'password' => 'wrong-password'])
+                ->assertSessionHasErrors('email');
+        }
+
+        $this->post(route('login.store'), ['email' => 'user20@example.com', 'password' => 'wrong-password'])
+            ->assertTooManyRequests();
+    }
 }
