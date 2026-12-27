@@ -22,9 +22,14 @@
                         <i class="bi bi-grid-1x2 me-1" aria-hidden="true"></i>Dashboard
                     </a>
                 @else
-                    <a class="btn btn-primary btn-sm" href="{{ route('login') }}">
-                        <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Log in
-                    </a>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-outline-primary btn-sm" href="{{ route('login') }}">
+                            <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Log in
+                        </a>
+                        <a class="btn btn-accent btn-sm" href="{{ route('register') }}">
+                            <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Sign up
+                        </a>
+                    </div>
                 @endauth
             </div>
         </div>
