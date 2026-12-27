@@ -10,22 +10,19 @@
     @endif
 
     <ul class="nav nav-tabs mb-3" role="tablist">
-        <li class="nav-item" role="presentation">
-            <button @class(['nav-link', 'active' => ! old('title')]) id="photos-tab" data-bs-toggle="tab" data-bs-target="#photos-pane"
-                    type="button" role="tab" aria-controls="photos-pane" aria-selected="{{ old('title') ? 'false' : 'true' }}">
-                <i class="bi bi-images me-1" aria-hidden="true"></i>Photos
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button @class(['nav-link', 'active' => old('title')]) id="video-tab" data-bs-toggle="tab" data-bs-target="#video-pane"
-                    type="button" role="tab" aria-controls="video-pane" aria-selected="{{ old('title') ? 'true' : 'false' }}">
-                <i class="bi bi-camera-video me-1" aria-hidden="true"></i>Video
-            </button>
-        </li>
+        @foreach (['photos' => ['Photos', 'bi-images'], 'video' => ['Video', 'bi-camera-video']] as $tab => [$label, $icon])
+            <li class="nav-item" role="presentation">
+                <a @class(['nav-link', 'active' => $activeTab === $tab]) id="{{ $tab }}-tab" href="{{ route('media.create', ['type' => $tab]) }}"
+                   data-bs-toggle="tab" data-bs-target="#{{ $tab }}-pane" role="tab" aria-controls="{{ $tab }}-pane"
+                   aria-selected="{{ $activeTab === $tab ? 'true' : 'false' }}">
+                    <i class="bi {{ $icon }} me-1" aria-hidden="true"></i>{{ $label }}
+                </a>
+            </li>
+        @endforeach
     </ul>
 
     <div class="tab-content">
-        <div @class(['tab-pane fade', 'show active' => ! old('title')]) id="photos-pane" role="tabpanel" aria-labelledby="photos-tab" tabindex="0">
+        <div @class(['tab-pane fade', 'show active' => $activeTab === 'photos']) id="photos-pane" role="tabpanel" aria-labelledby="photos-tab" tabindex="0">
             <div class="card">
                 <div class="card-body">
                     <form method="POST" action="{{ route('media.photos.store') }}" enctype="multipart/form-data" novalidate data-upload-form>
@@ -53,7 +50,7 @@
             </div>
         </div>
 
-        <div @class(['tab-pane fade', 'show active' => old('title')]) id="video-pane" role="tabpanel" aria-labelledby="video-tab" tabindex="0">
+        <div @class(['tab-pane fade', 'show active' => $activeTab === 'video']) id="video-pane" role="tabpanel" aria-labelledby="video-tab" tabindex="0">
             <div class="card">
                 <div class="card-body">
                     <form method="POST" action="{{ route('media.videos.store') }}" enctype="multipart/form-data" novalidate data-upload-form>

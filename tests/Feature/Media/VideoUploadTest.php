@@ -106,4 +106,12 @@ class VideoUploadTest extends TestCase
             'visibility' => 'public',
         ])->assertSessionHasErrors('title');
     }
+
+    public function test_video_form_is_reachable_without_javascript(): void
+    {
+        $this->actingAs(User::factory()->create())->get(route('media.create', ['type' => 'video']))
+            ->assertOk()
+            ->assertSee('class="tab-pane fade show active" id="video-pane"', false)
+            ->assertSee('href="'.route('media.create', ['type' => 'video']).'"', false);
+    }
 }

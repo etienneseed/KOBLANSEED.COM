@@ -17,9 +17,11 @@ use Illuminate\View\View;
 
 class MediaUploadController extends Controller
 {
-    public function create(): View
+    public function create(Request $request): View
     {
         return view('media.upload', [
+            // The tabs are also links (?type=video), so the video form is reachable without JavaScript.
+            'activeTab' => $request->query('type') === 'video' || $request->old('title') !== null ? 'video' : 'photos',
             'limits' => [
                 'photoKb' => (int) config('media.max_photo_kb'),
                 'videoKb' => (int) config('media.max_video_kb'),
