@@ -90,4 +90,18 @@ class PasswordUpdateTest extends TestCase
         $this->get(route('dashboard'))->assertRedirect(route('login'));
         $this->assertGuest();
     }
+
+    public function test_new_password_longer_than_bcrypt_limit_is_rejected(): void
+    {
+        $user = User::factory()->create();
+        $tooLong = 'Aa1'.str_repeat('é', 35);
+
+        $this->actingAs($user)->put(route('password.update'), [
+            'current_password' => 'password',
+            'password' => $tooLong,
+            'password_confirmation' => $tooLong,
+        ])->assertSessionHasErrors(['password' => 'The password must not be longer than 72 bytes.']);
+
+        $this->assertTrue(Hash::check('password', $user->fresh()->password));
+    }
 }
