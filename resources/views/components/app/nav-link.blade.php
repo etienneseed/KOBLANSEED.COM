@@ -1,8 +1,8 @@
-@props(['route', 'icon'])
+@props(['route', 'icon', 'active' => null])
 
-@php($active = request()->routeIs($route))
+@php($isActive = request()->routeIs($active ?? $route))
 
-<a href="{{ route($route) }}" @class(['sidebar-link', 'active' => $active]) @if ($active) aria-current="page" @endif>
-    <i class="bi {{ $icon }}"></i>
+<a href="{{ route($route) }}" @class(['sidebar-link', 'active' => $isActive]) @if ($isActive) aria-current="page" @endif>
+    <i class="bi {{ $icon }}" aria-hidden="true"></i>
     <span>{{ $slot }}</span>
 </a>

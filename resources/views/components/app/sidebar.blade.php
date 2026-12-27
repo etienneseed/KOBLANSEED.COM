@@ -9,18 +9,21 @@
     </div>
 
     <nav class="sidebar-nav" aria-label="Main navigation">
-        <p class="sidebar-heading">Main</p>
-        <x-app.nav-link route="dashboard" icon="bi-grid-1x2">Dashboard</x-app.nav-link>
-
-        <p class="sidebar-heading">Account</p>
-        <x-app.nav-link route="password.edit" icon="bi-shield-lock">Change password</x-app.nav-link>
+        @foreach (config('navigation.sidebar', []) as $section)
+            <p class="sidebar-heading">{{ $section['heading'] }}</p>
+            @foreach ($section['items'] as $item)
+                <x-app.nav-link :route="$item['route']" :icon="$item['icon']" :active="$item['active'] ?? null">
+                    {{ $item['label'] }}
+                </x-app.nav-link>
+            @endforeach
+        @endforeach
     </nav>
 
     <div class="sidebar-footer">
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="sidebar-link w-100">
-                <i class="bi bi-box-arrow-right"></i>
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
                 <span>Log out</span>
             </button>
         </form>

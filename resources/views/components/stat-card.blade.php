@@ -3,7 +3,7 @@
 <div {{ $attributes->class(['card stat-card h-100']) }}>
     <div class="card-body">
         <div class="d-flex justify-content-between align-items-start mb-3">
-            <span class="stat-icon"><i class="bi {{ $icon }}"></i></span>
+            <span class="stat-icon"><i class="bi {{ $icon }}" aria-hidden="true"></i></span>
             @if ($placeholder)
                 <span class="badge bg-warning-subtle text-warning-emphasis stat-badge">Placeholder</span>
             @endif
