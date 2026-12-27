@@ -164,12 +164,14 @@ The command asks for a name, email and password and applies the same password ru
 
 ```sh
 php artisan optimize
+chmod 640 bootstrap/cache/config.php
 ```
 
 This caches the configuration, routes, events and views. Run it after every deployment and every `.env` change.
 
 - **After a config change:** once the config is cached, `.env` is no longer read, so a changed setting has no effect until you run `php artisan optimize` again.
 - **To undo it:** `php artisan optimize:clear` removes all the caches.
+- **Protect the cached config:** `bootstrap/cache/config.php` contains `APP_KEY` and the database and SMTP passwords, so restrict it like `.env` every time you run `optimize`.
 
 | Command | What it does | When to run |
 |---|---|---|
@@ -279,6 +281,7 @@ git pull
 composer install --no-dev --optimize-autoloader --no-interaction
 php artisan migrate --force
 php artisan optimize
+chmod 640 bootstrap/cache/config.php
 sudo systemctl reload php8.3-fpm
 php artisan up
 ```
@@ -289,7 +292,7 @@ php artisan up
 - [ ] `APP_URL` is the `https://` domain, HTTP redirects to HTTPS, and HSTS is enabled.
 - [ ] The session cookie has the `Secure`, `HttpOnly` and `SameSite=Lax` flags. Check in the browser's developer tools.
 - [ ] The document root is `public/`. `https://your-domain.example/.env` and `/composer.json` return 404.
-- [ ] `.env` has `640` permissions, is owned by the deploy user, and isn't in git.
+- [ ] `.env` and `bootstrap/cache/config.php` have `640` permissions, are owned by the deploy user, and `.env` isn't in git.
 - [ ] Only `storage` and `bootstrap/cache` are writable by the web server.
 - [ ] The database user has privileges on the application database only, and MySQL isn't reachable from the internet.
 - [ ] SMTP credentials exist only in `.env` or the host's secret store.
