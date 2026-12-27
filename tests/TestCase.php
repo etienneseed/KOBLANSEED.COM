@@ -3,6 +3,7 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Testing\TestResponse;
 use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
@@ -12,6 +13,17 @@ abstract class TestCase extends BaseTestCase
         $this->ensureTestingDatabase();
 
         return parent::setUpTraits();
+    }
+
+    /**
+     * Visit a page with the current session cookie, as a browser would after a redirect.
+     *
+     * With JSON session serialization the flashed error bag is only rebuilt when the
+     * session is read back from storage, which requires the session cookie.
+     */
+    protected function getWithSession(string $uri): TestResponse
+    {
+        return $this->withCookie(config('session.cookie'), session()->getId())->get($uri);
     }
 
     /**
