@@ -14,10 +14,11 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Artisan::command('user:create', function () {
-    // Never echo the password if the terminal can't hide input, and keep it exactly as typed.
-    $askSecret = fn (string $label): string => (string) $this->output->askQuestion(
+    // Never echo the password if the terminal can't hide input, and keep it exactly as typed
+    // (spaces included), minus the line ending from pressing Enter.
+    $askSecret = fn (string $label): string => (string) preg_replace('/\r?\n\z/', '', (string) $this->output->askQuestion(
         (new Question($label))->setHidden(true)->setHiddenFallback(false)->setTrimmable(false)
-    );
+    ));
 
     $input = [
         'name' => trim((string) $this->ask('Name')),

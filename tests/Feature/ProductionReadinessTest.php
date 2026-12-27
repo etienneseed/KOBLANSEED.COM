@@ -34,8 +34,8 @@ class ProductionReadinessTest extends TestCase
         $this->artisan('user:create')
             ->expectsQuestion('Name', 'Spacey')
             ->expectsQuestion('Email address', 'spacey@example.com')
-            ->expectsQuestion('Password', ' Secret12345 ')
-            ->expectsQuestion('Confirm password', ' Secret12345 ')
+            ->expectsQuestion('Password', " Secret12345 \n")
+            ->expectsQuestion('Confirm password', " Secret12345 \n")
             ->assertSuccessful();
 
         $this->assertTrue(Hash::check(' Secret12345 ', User::firstWhere('email', 'spacey@example.com')->password));
