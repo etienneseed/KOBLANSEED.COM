@@ -10,8 +10,10 @@
 
     <nav class="sidebar-nav" aria-label="Main navigation">
         @foreach (config('navigation.sidebar', []) as $section)
+            @php($items = array_filter($section['items'], fn ($item) => ! isset($item['can']) || auth()->user()?->can($item['can'])))
+            @continue(empty($items))
             <p class="sidebar-heading">{{ $section['heading'] }}</p>
-            @foreach ($section['items'] as $item)
+            @foreach ($items as $item)
                 <x-app.nav-link :route="$item['route']" :icon="$item['icon']" :active="$item['active'] ?? null">
                     {{ $item['label'] }}
                 </x-app.nav-link>

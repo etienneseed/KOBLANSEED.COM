@@ -30,4 +30,6 @@
             </footer>
         </div>
     </div>
+
+    <x-media.lightbox />
 </x-layouts.base>

@@ -534,3 +534,113 @@ a:hover {
 .profile-list dd {
     margin-bottom: 0.75rem;
 }
+
+/* ---------- Public layout ---------- */
+.public-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--app-background);
+}
+
+.public-navbar {
+    background-color: var(--app-sidebar-bg);
+    padding: 0.75rem 0;
+}
+
+.public-navbar .navbar-brand {
+    padding: 0;
+}
+
+.public-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.75);
+    font-weight: 500;
+}
+
+.public-navbar .nav-link:hover,
+.public-navbar .nav-link:focus-visible,
+.public-navbar .nav-link.active {
+    color: #fff;
+}
+
+.public-navbar .navbar-toggler {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.3);
+    font-size: 1.4rem;
+}
+
+.public-content {
+    flex: 1;
+    padding: 2rem 0;
+}
+
+.public-hero {
+    padding: 2.5rem 2rem;
+    margin-bottom: 2rem;
+    border-radius: var(--app-radius);
+    background: linear-gradient(135deg, var(--app-primary), #7c3aed);
+    color: #fff;
+    box-shadow: var(--app-shadow);
+}
+
+/* ---------- Media ---------- */
+.media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 1.25rem;
+}
+
+.media-card {
+    overflow: hidden;
+    margin: 0;
+}
+
+.media-thumb {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background-color: #e9ecef;
+    cursor: zoom-in;
+}
+
+.media-thumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform 0.2s ease;
+}
+
+.media-thumb:hover img,
+.media-thumb:focus-visible img {
+    transform: scale(1.03);
+}
+
+.media-video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: #000;
+}
+
+.video-preview {
+    max-width: 32rem;
+    border-radius: var(--app-radius);
+}
+
+.photo-preview img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 0.5rem;
+    background-color: #e9ecef;
+}
+
+.lightbox-image {
+    max-width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+}

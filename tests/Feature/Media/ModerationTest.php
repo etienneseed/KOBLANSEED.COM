@@ -1,0 +1,95 @@
+<?php
+
+namespace Tests\Feature\Media;
+
+use App\Enums\MediaStatus;
+use App\Models\Media;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ModerationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function admin(): User
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['is_admin' => true])->save();
+
+        return $admin;
+    }
+
+    public function test_admins_see_pending_uploads_with_uploader_details(): void
+    {
+        $pending = Media::factory()->pending()->create(['title' => 'Awaiting review']);
+        Media::factory()->video()->pending()->create(['title' => 'Pending clip']);
+        Media::factory()->create(['title' => 'Already approved']);
+
+        $this->actingAs($this->admin())->get(route('moderation.index'))
+            ->assertOk()
+            ->assertSee('Awaiting review')
+            ->assertSee('Pending clip')
+            ->assertSee($pending->user->email)
+            ->assertDontSee('Already approved');
+    }
+
+    public function test_admins_can_approve_uploads_which_then_appear_publicly(): void
+    {
+        $media = Media::factory()->pending()->create(['title' => 'Ready to publish']);
+
+        $this->get(route('gallery.photos'))->assertDontSee('Ready to publish');
+
+        $this->actingAs($this->admin())->patch(route('moderation.update', $media), ['status' => 'approved'])
+            ->assertRedirect()->assertSessionHas('status');
+
+        $this->assertSame(MediaStatus::Approved, $media->refresh()->status);
+        auth()->logout();
+        $this->get(route('gallery.photos'))->assertSee('Ready to publish');
+    }
+
+    public function test_rejected_media_does_not_appear_publicly(): void
+    {
+        $media = Media::factory()->create(['title' => 'Inappropriate']);
+
+        $this->actingAs($this->admin())->patch(route('moderation.update', $media), ['status' => 'rejected']);
+
+        $this->assertSame(MediaStatus::Rejected, $media->refresh()->status);
+        auth()->logout();
+        $this->get(route('gallery.photos'))->assertDontSee('Inappropriate');
+        $this->get(route('media.file', $media))->assertNotFound();
+    }
+
+    public function test_ordinary_users_cannot_moderate(): void
+    {
+        $user = User::factory()->create();
+        $media = Media::factory()->for($user)->pending()->create();
+
+        $this->actingAs($user)->get(route('moderation.index'))->assertForbidden();
+        $this->actingAs($user)->patch(route('moderation.update', $media), ['status' => 'approved'])->assertForbidden();
+
+        $this->assertSame(MediaStatus::Pending, $media->refresh()->status);
+    }
+
+    public function test_guests_cannot_moderate(): void
+    {
+        $media = Media::factory()->pending()->create();
+
+        $this->get(route('moderation.index'))->assertRedirect(route('login'));
+        $this->patch(route('moderation.update', $media), ['status' => 'approved'])->assertRedirect(route('login'));
+    }
+
+    public function test_status_must_be_approved_or_rejected(): void
+    {
+        $media = Media::factory()->create();
+
+        $this->actingAs($this->admin())->patch(route('moderation.update', $media), ['status' => 'pending'])
+            ->assertSessionHasErrors('status');
+    }
+
+    public function test_moderation_link_is_only_shown_to_admins(): void
+    {
+        $this->actingAs(User::factory()->create())->get(route('dashboard'))->assertDontSee(route('moderation.index'));
+        $this->actingAs($this->admin())->get(route('dashboard'))->assertSee(route('moderation.index'));
+    }
+}

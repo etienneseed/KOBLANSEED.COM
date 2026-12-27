@@ -1,6 +1,6 @@
 # Koblanseed
 
-Koblanseed is a Laravel web application with secure user authentication and a protected dashboard. Signed-in users can view their account, change their password and sign out. Users who forget their password can reset it by email.
+Koblanseed is a Laravel web application with secure user authentication, a protected dashboard and a moderated photo and video gallery. Signed-in users can upload and manage photos and videos, view their account, change their password and sign out. Visitors can browse approved public photos and videos without an account.
 
 There is no public registration. Accounts are created by an administrator with `php artisan user:create`.
 
@@ -11,6 +11,9 @@ There is no public registration. Accounts are created by an administrator with `
 - **Forgot and reset password:** Laravel's password broker. Links are single-use and expire after 60 minutes, and responses never reveal whether an email is registered.
 - **Change password:** checks the current password and enforces the password rules. It signs out the user's other devices and keeps the current session signed in.
 - **Dashboard:** the user's own name, email, membership date, active sessions and email status. Business statistics are clearly labelled placeholders.
+- **Media uploads:** signed-in users upload JPG, PNG and WEBP photos (several at once, each with its own title and description) and MP4 or WEBM videos, with a preview and progress bar. They can edit, change the visibility of, or delete their own uploads on **My media**.
+- **Public galleries:** `/gallery/photos` and `/gallery/videos` show only uploads that are both public and approved, with pagination, lazy-loaded thumbnails and a click-to-enlarge photo view.
+- **Moderation:** every upload starts as pending. Administrators approve or reject it on **Moderation**. Editing an approved upload's title or description sends it back for review.
 - **Security:** CSRF protection, a minimum 8-character password with upper- and lowercase letters and a number, and bcrypt hashing. Session cookies are encrypted and HttpOnly, and HTTPS-only in production. Authenticated pages are not cached. The app also sends clickjacking and referrer protection headers, and rejects requests for hosts other than `APP_URL` outside local development.
 
 ## Technology stack
@@ -56,6 +59,7 @@ Set `DB_PASSWORD` in `.env`, then run the migrations and create a user:
 php artisan migrate
 php artisan db:seed          # optional: creates test@example.com / password (skipped in production)
 php artisan user:create      # prompts for name, email and password
+php artisan user:admin you@example.com   # optional: lets that user moderate uploads
 ```
 
 ## Environment configuration
@@ -72,8 +76,59 @@ All settings come from environment variables in `.env`. `.env` is ignored by git
 | `MAIL_*` | Mail transport. `log` writes emails to `storage/logs`; `smtp` sends them |
 | `AUTH_PASSWORD_RESET_EXPIRE` | Minutes a reset link stays valid (default 60) |
 | `AUTH_PASSWORD_RESET_THROTTLE` | Seconds before another reset link can be requested for the same account (default 60) |
+| `MEDIA_*` | Upload limits, storage disk and optional `ffmpeg` path. See [Media uploads](#media-uploads) |
 
 `.env.example` is the development template; `.env.production.example` is the production template.
+
+## Media uploads
+
+### Storage
+
+- **Where files go:** uploads are stored on the `MEDIA_DISK` filesystem disk (default `local`, which is `storage/app/private`). That folder is outside the web root, so files have no public URL.
+- **How files are served:** every photo, thumbnail and video is served through the app at `/media/{id}/file` or `/media/{id}/thumbnail`. Public, approved media is served to everyone. Private, pending and rejected media is served only to its owner and administrators; everyone else gets a 404. Videos support HTTP range requests, so they can stream and seek.
+- **File names:** each file is saved under a random 40-character name, with an extension worked out from its detected content type. The uploaded file name is only stored as metadata, and is never used in a path.
+- **Deleting:** deleting an upload deletes its files. If saving an upload fails, any files already written are removed.
+- **Cloud storage:** set `MEDIA_DISK` to a configured cloud disk such as `s3`. Files are then served through short-lived signed URLs.
+
+### Validation
+
+- **Photos:** JPG, PNG or WEBP, up to `MEDIA_MAX_PHOTO_KB` (default 10 MB) and `MEDIA_MAX_PHOTO_DIMENSION` pixels (default 6000) per side, and at most `MEDIA_MAX_PHOTOS_PER_UPLOAD` (default 10) per upload.
+- **Videos:** MP4 or WEBM, up to `MEDIA_MAX_VIDEO_KB` (default 100 MB).
+- **Content checks:** the type is checked from the file's contents, not its name or the browser's claim. PHP, HTML, JavaScript, SVG, GIF and all other types are rejected.
+- **Rate limit:** each user can upload `MEDIA_UPLOADS_PER_MINUTE` times a minute (default 10).
+
+### Thumbnails
+
+- **Photos:** a 600-pixel-wide JPEG thumbnail is created with PHP's GD extension. It also removes the original's metadata, such as GPS location, from what galleries load. The full-size original keeps its metadata.
+- **Videos:** a thumbnail is created only if `MEDIA_FFMPEG_PATH` points to `ffmpeg` (for example `sudo apt install ffmpeg`, then `MEDIA_FFMPEG_PATH=/usr/bin/ffmpeg`). Without it, videos show the player without a poster image. Galleries never download a video until the visitor presses play.
+
+### Server upload limits
+
+The app's limits only work if PHP and the web server accept uploads at least that large. With the defaults (10 photos of 10 MB each, or one 100 MB video), set:
+
+| Setting | Where | Value |
+|---|---|---|
+| `upload_max_filesize` | `php.ini` (PHP-FPM) | `110M` |
+| `post_max_size` | `php.ini` (PHP-FPM) | `120M` |
+| `memory_limit` | `php.ini` (PHP-FPM) | `256M` (thumbnails of large photos) |
+| `max_execution_time` / `max_input_time` | `php.ini` (PHP-FPM) | `120` or more on slow connections |
+| `client_max_body_size` | Nginx `server` block | `120m` |
+| `LimitRequestBody` | Apache (if set) | `125829120` |
+
+If you lower these, lower the matching `MEDIA_*` values too. An upload larger than `post_max_size` is rejected with "The upload is larger than the server allows".
+
+- **Limitation:** each file is uploaded in one request, so very large videos depend on a stable connection and generous server limits.
+- **Future options:** chunked, resumable uploads (for example the tus protocol) or direct-to-cloud uploads with S3 presigned URLs.
+
+### Administrators
+
+There is no public registration, and new users are never administrators.
+
+```sh
+php artisan user:create --admin            # create an administrator
+php artisan user:admin jane@example.com    # make an existing user an administrator
+php artisan user:admin jane@example.com --revoke
+```
 
 ## Running the application
 
@@ -156,10 +211,12 @@ php artisan migrate --force
 ### 6. Create the first user
 
 ```sh
-php artisan user:create
+php artisan user:create --admin
 ```
 
 The command asks for a name, email and password and applies the same password rules as the app. The password is hashed before it is stored.
+
+Leave out `--admin` for ordinary accounts. Administrators can approve and reject uploads.
 
 ### 7. Cache and optimize
 
@@ -197,6 +254,7 @@ opcache.save_comments=1
 
 - With `validate_timestamps=0`, PHP doesn't check files for changes. Reload PHP-FPM after every deployment (`sudo systemctl reload php8.3-fpm`) or code changes won't take effect.
 - Also set `expose_php=Off` and `display_errors=Off`.
+- Set the upload limits from [Server upload limits](#server-upload-limits) in the same `php.ini`.
 
 ### 9. Configure the web server and HTTPS
 
@@ -222,7 +280,7 @@ server {
     add_header Strict-Transport-Security "max-age=31536000" always;
 
     charset utf-8;
-    client_max_body_size 2m;
+    client_max_body_size 120m;
 
     location / {
         try_files $uri $uri/ /index.php?$query_string;
@@ -311,6 +369,7 @@ Run these checks after each deployment:
 - [ ] **Forgot password:** the form shows the same message for registered and unknown emails.
 - [ ] **Password reset:** the emailed link uses the production domain and sets a new password once; reusing it fails.
 - [ ] **Change password:** the current password is required, and afterwards only the new password logs in.
+- [ ] **Media:** upload a photo and a video, approve them on Moderation, and check they appear in `/gallery/photos` and `/gallery/videos` while signed out. A private upload's file URL returns 404 when signed out.
 - [ ] **Dashboard:** shows the signed-in user's own name, email and membership date, and the sidebar works on a phone.
 - [ ] **Email delivery:** the reset email arrives in the inbox, not spam, from `MAIL_FROM_ADDRESS`.
 - [ ] **Production security:** every item in the production security checklist above passes.
@@ -329,4 +388,7 @@ Run these checks after each deployment:
 | `429 Too Many Requests` | A rate limit was hit. Wait a minute and try again; the login page shows how many seconds are left |
 | Reset email not received | Check the `MAIL_*` settings and the logs for SMTP errors. With `MAIL_MAILER=log`, emails go to `storage/logs` instead of being sent |
 | Reset link points to the wrong domain | Set `APP_URL` to the production domain, make sure the proxy passes the original `Host` header, and run `php artisan optimize` |
+| Uploads fail with "failed to upload" or "larger than the server allows" | Raise `upload_max_filesize`, `post_max_size` and `client_max_body_size` (see Server upload limits), then reload PHP-FPM and Nginx |
+| Photos upload but have no thumbnail | Install the PHP GD extension, and raise `memory_limit` for very large photos |
+| Videos have no poster image | Install `ffmpeg` and set `MEDIA_FFMPEG_PATH`, then run `php artisan optimize` |
 | Code changes not visible after deployment | Reload PHP-FPM (OPcache) and run `php artisan optimize` |
