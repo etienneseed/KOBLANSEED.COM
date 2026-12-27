@@ -15,6 +15,12 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->isProduction()) {
+            $this->command->warn('Skipped: the demo user is not created in production. Use php artisan user:create instead.');
+
+            return;
+        }
+
         // User::factory(10)->create();
 
         User::factory()->create([

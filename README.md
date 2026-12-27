@@ -1,58 +1,327 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Koblanseed
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Koblanseed is a Laravel web application with secure user authentication and a protected dashboard. Signed-in users can view their account, change their password and sign out. Users who forget their password can reset it by email.
 
-## About Laravel
+There is no public registration. Accounts are created by an administrator with `php artisan user:create`.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Login and logout:** email and password login, "Remember me", session regeneration on login, and full session invalidation on logout.
+- **Brute-force protection:** 5 failed attempts per email and IP address, and 20 login attempts per minute per IP address.
+- **Forgot and reset password:** Laravel's password broker. Links are single-use and expire after 60 minutes, and responses never reveal whether an email is registered.
+- **Change password:** checks the current password and enforces the password rules. It signs out the user's other devices and keeps the current session signed in.
+- **Dashboard:** the user's own name, email, membership date, active sessions and email status. Business statistics are clearly labelled placeholders.
+- **Security:** CSRF protection, a minimum 8-character password with upper- and lowercase letters and a number, and bcrypt hashing. Session cookies are encrypted and HttpOnly, and HTTPS-only in production. Authenticated pages are not cached. The app also sends clickjacking and referrer protection headers, and rejects requests for hosts other than `APP_URL` outside local development.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Technology stack
 
-## Learning Laravel
+| Layer | Technology |
+|---|---|
+| Backend | PHP 8.3+, Laravel 13 |
+| Database | MySQL 8.0+ |
+| Frontend | Blade templates, Bootstrap 5.3, Bootstrap Icons, vanilla JavaScript (loaded from CDNs; no Node build step) |
+| Email | Laravel Mail and Notifications over SMTP |
+| Testing | PHPUnit feature tests, Laravel Pint code style |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Requirements
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.3 or newer with the `ctype`, `curl`, `dom`, `fileinfo`, `filter`, `hash`, `mbstring`, `openssl`, `pcre`, `pdo_mysql`, `session`, `tokenizer` and `xml` extensions.
+- Composer 2.
+- MySQL 8.0 or newer.
+- An SMTP account, for password reset emails in production.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Local installation
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```sh
+git clone https://github.com/etienneseed/KOBLANSEED.COM.git koblanseed
+cd koblanseed
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Create the local and testing databases. Replace `change-me` with a password of your choice:
 
-## Contributing
+```sql
+CREATE DATABASE koblanseed CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE koblanseed_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'koblanseed'@'localhost' IDENTIFIED BY 'change-me';
+GRANT ALL PRIVILEGES ON koblanseed.* TO 'koblanseed'@'localhost';
+GRANT ALL PRIVILEGES ON koblanseed_testing.* TO 'koblanseed'@'localhost';
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Set `DB_PASSWORD` in `.env`, then run the migrations and create a user:
 
-## Code of Conduct
+```sh
+php artisan migrate
+php artisan db:seed          # optional: creates test@example.com / password (skipped in production)
+php artisan user:create      # prompts for name, email and password
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Environment configuration
 
-## Security Vulnerabilities
+All settings come from environment variables in `.env`. `.env` is ignored by git; never commit it.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Variable | Purpose |
+|---|---|
+| `APP_ENV`, `APP_DEBUG` | `local`/`true` for development; `production`/`false` on a live server |
+| `APP_KEY` | Encryption key. Generate once with `php artisan key:generate` and keep it stable |
+| `APP_URL` | The public address. Reset-email links and redirects use it in production |
+| `DB_*` | MySQL host, port, database, user and password |
+| `SESSION_*` | Database sessions, encrypted, 120-minute lifetime. Cookies are HTTPS-only automatically when `APP_URL` starts with `https://` |
+| `MAIL_*` | Mail transport. `log` writes emails to `storage/logs`; `smtp` sends them |
+| `AUTH_PASSWORD_RESET_EXPIRE` | Minutes a reset link stays valid (default 60) |
+| `AUTH_PASSWORD_RESET_THROTTLE` | Seconds before another reset link can be requested for the same account (default 60) |
 
-## License
+`.env.example` is the development template; `.env.production.example` is the production template.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Running the application
+
+```sh
+php artisan serve
+```
+
+Open http://localhost:8000. Signed-out visitors are sent to the login page.
+
+## Running the tests
+
+The tests use the `koblanseed_testing` MySQL database (see `phpunit.xml`) and the in-memory `array` mailer, so no SMTP server is needed.
+
+```sh
+php artisan test             # full test suite
+vendor/bin/pint --test       # code style check
+```
+
+## Production deployment
+
+These steps work on any Linux server or hosting provider that runs PHP-FPM behind Nginx or Apache.
+
+### 1. Create the production database
+
+```sql
+CREATE DATABASE koblanseed CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'koblanseed_app'@'localhost' IDENTIFIED BY '<long random password>';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, DROP, REFERENCES
+    ON koblanseed.* TO 'koblanseed_app'@'localhost';
+```
+
+- Generate the password with `openssl rand -base64 32`.
+- Use `'koblanseed_app'@'<app server IP>'` if MySQL runs on another server, and don't expose MySQL to the internet.
+- The user gets no privileges outside this database. The `CREATE`/`ALTER`/`INDEX`/`DROP`/`REFERENCES` privileges are only needed by migrations.
+
+### 2. Install the code
+
+```sh
+git clone https://github.com/etienneseed/KOBLANSEED.COM.git /var/www/koblanseed
+cd /var/www/koblanseed
+composer install --no-dev --optimize-autoloader --no-interaction
+```
+
+### 3. Configure the environment
+
+```sh
+cp .env.production.example .env
+php artisan key:generate --force
+```
+
+Fill in `APP_URL` (your `https://` domain), the `DB_*` values and the `MAIL_*` values. Then confirm `APP_ENV=production` and `APP_DEBUG=false`.
+
+- **APP_KEY:** keep a secure backup, for example in a password manager. Never change it on a live site: it would sign everyone out and make existing encrypted sessions unreadable.
+- **Server-level variables:** if your host sets environment variables in its control panel, you can use those instead of a `.env` file.
+
+### 4. Set file permissions
+
+The web server user (`www-data` below) only needs to write to `storage` and `bootstrap/cache`:
+
+```sh
+sudo chown -R deploy:www-data /var/www/koblanseed
+sudo find /var/www/koblanseed -type f -exec chmod 644 {} \;
+sudo find /var/www/koblanseed -type d -exec chmod 755 {} \;
+sudo chmod -R ug+rwX storage bootstrap/cache
+sudo chmod 640 .env
+```
+
+### 5. Run the migrations
+
+```sh
+php artisan migrate --force
+```
+
+`--force` confirms running migrations in production. Migrations only add or change tables.
+
+- **Never run destructive commands on production.** That includes `migrate:fresh`, `migrate:reset`, `migrate:refresh`, `db:wipe` and `db:seed`.
+- **Back up the database before each deployment** that includes new migrations.
+
+### 6. Create the first user
+
+```sh
+php artisan user:create
+```
+
+The command asks for a name, email and password and applies the same password rules as the app. The password is hashed before it is stored.
+
+### 7. Cache and optimize
+
+```sh
+php artisan optimize
+```
+
+This caches the configuration, routes, events and views. Run it after every deployment and every `.env` change.
+
+- **After a config change:** once the config is cached, `.env` is no longer read, so a changed setting has no effect until you run `php artisan optimize` again.
+- **To undo it:** `php artisan optimize:clear` removes all the caches.
+
+| Command | What it does | When to run |
+|---|---|---|
+| `composer install --no-dev --optimize-autoloader` | Installs production dependencies with an optimized class map | Every deployment |
+| `php artisan config:cache` | Combines all config files into one cached file | Every deployment and `.env` change (included in `optimize`) |
+| `php artisan route:cache` | Caches route registration | Every deployment (included in `optimize`) |
+| `php artisan view:cache` | Precompiles all Blade templates | Every deployment (included in `optimize`) |
+| `php artisan optimize:clear` | Removes all the caches | When troubleshooting stale settings |
+
+### 8. Configure PHP OPcache
+
+Enable OPcache in the PHP-FPM `php.ini` (for example `/etc/php/8.3/fpm/conf.d/10-opcache.ini`):
+
+```ini
+opcache.enable=1
+opcache.memory_consumption=128
+opcache.interned_strings_buffer=16
+opcache.max_accelerated_files=20000
+opcache.validate_timestamps=0
+opcache.save_comments=1
+```
+
+- With `validate_timestamps=0`, PHP doesn't check files for changes. Reload PHP-FPM after every deployment (`sudo systemctl reload php8.3-fpm`) or code changes won't take effect.
+- Also set `expose_php=Off` and `display_errors=Off`.
+
+### 9. Configure the web server and HTTPS
+
+The document root must be the `public/` directory. Everything else, including `.env`, `storage`, `vendor` and the source code, must stay outside the web root.
+
+Nginx example:
+
+```nginx
+server {
+    listen 80;
+    server_name your-domain.example;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name your-domain.example;
+    root /var/www/koblanseed/public;
+    index index.php;
+
+    ssl_certificate     /etc/letsencrypt/live/your-domain.example/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/your-domain.example/privkey.pem;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    charset utf-8;
+    client_max_body_size 2m;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        include fastcgi_params;
+        fastcgi_hide_header X-Powered-By;
+    }
+
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+}
+```
+
+- **Apache:** point `DocumentRoot` at `public/` with `AllowOverride All`. The included `public/.htaccess` handles the routing.
+- **Certificates:** get a free TLS certificate from Let's Encrypt, for example with `certbot`.
+- **Load balancers and proxies:** if HTTPS ends at a load balancer or proxy, the app still builds every link from `APP_URL`, and it forces `https` in production when `APP_URL` starts with `https://`.
+
+### 10. Configure email
+
+Set these in `.env` with your provider's values. Port 587 uses STARTTLS; for port 465, set `MAIL_SCHEME=smtps`.
+
+```dotenv
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.your-provider.example
+MAIL_PORT=587
+MAIL_USERNAME=<smtp username>
+MAIL_PASSWORD=<smtp password>
+MAIL_FROM_ADDRESS="no-reply@your-domain.example"
+MAIL_FROM_NAME="Koblanseed"
+```
+
+- Run `php artisan optimize` after the change.
+- Set up SPF and DKIM for the sender domain as your provider explains, so reset emails don't land in spam.
+- Emails are sent during the request, so no queue worker is needed.
+
+To test password reset emails:
+
+1. Create a test user with `php artisan user:create`, using a mailbox you can read.
+2. Open `https://your-domain.example/forgot-password` and request a link for that address.
+3. Check that the email arrives and that its link starts with your `APP_URL` (`https://your-domain.example/reset-password/...`).
+4. Set a new password with the link, then confirm the same link doesn't work a second time.
+
+If the email doesn't arrive, check `storage/logs` for SMTP errors.
+
+### 11. Updating an existing deployment
+
+```sh
+cd /var/www/koblanseed
+php artisan down
+git pull
+composer install --no-dev --optimize-autoloader --no-interaction
+php artisan migrate --force
+php artisan optimize
+sudo systemctl reload php8.3-fpm
+php artisan up
+```
+
+### Production security checklist
+
+- [ ] `APP_ENV=production` and `APP_DEBUG=false`. Error pages show no stack traces.
+- [ ] `APP_URL` is the `https://` domain, HTTP redirects to HTTPS, and HSTS is enabled.
+- [ ] The session cookie has the `Secure`, `HttpOnly` and `SameSite=Lax` flags. Check in the browser's developer tools.
+- [ ] The document root is `public/`. `https://your-domain.example/.env` and `/composer.json` return 404.
+- [ ] `.env` has `640` permissions, is owned by the deploy user, and isn't in git.
+- [ ] Only `storage` and `bootstrap/cache` are writable by the web server.
+- [ ] The database user has privileges on the application database only, and MySQL isn't reachable from the internet.
+- [ ] SMTP credentials exist only in `.env` or the host's secret store.
+- [ ] `APP_KEY` is backed up securely and never changes.
+- [ ] Database backups are scheduled.
+
+## Final verification checklist
+
+Run these checks after each deployment:
+
+- [ ] **Application startup:** `https://your-domain.example/up` returns 200, and `php artisan about` shows `production` with debug `OFF`.
+- [ ] **Database connectivity:** `php artisan migrate:status` lists every migration as `Ran`.
+- [ ] **Login:** a valid login opens the dashboard; a wrong password shows a generic error.
+- [ ] **Logout:** "Log out" returns to the login page with "You have been signed out", and the browser's Back button doesn't show the dashboard.
+- [ ] **Forgot password:** the form shows the same message for registered and unknown emails.
+- [ ] **Password reset:** the emailed link uses the production domain and sets a new password once; reusing it fails.
+- [ ] **Change password:** the current password is required, and afterwards only the new password logs in.
+- [ ] **Dashboard:** shows the signed-in user's own name, email and membership date, and the sidebar works on a phone.
+- [ ] **Email delivery:** the reset email arrives in the inbox, not spam, from `MAIL_FROM_ADDRESS`.
+- [ ] **Production security:** every item in the production security checklist above passes.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `500` error with a blank page | Check `storage/logs/laravel-*.log`, and make sure `storage` and `bootstrap/cache` are writable by the web server |
+| `.env` changes have no effect | Run `php artisan optimize` (or `optimize:clear`); the config is cached |
+| `No application encryption key has been specified` | Run `php artisan key:generate --force`, then `php artisan optimize` |
+| `SQLSTATE[HY000] [2002]` or `[1045]` | Check the `DB_HOST`, `DB_PORT`, `DB_USERNAME` and `DB_PASSWORD` values, and that MySQL is running |
+| `419 Page Expired` on forms | The session expired or the cookie wasn't saved. On plain `http://`, set `SESSION_SECURE_COOKIE=false` (development only) |
+| Can't stay logged in over HTTPS behind a proxy | Make sure `APP_URL` starts with `https://`, then run `php artisan optimize` |
+| `400 Bad Request` / host not trusted | The request's domain doesn't match `APP_URL`. Fix `APP_URL` or the DNS/proxy `Host` header |
+| `429 Too Many Requests` | A rate limit was hit. Wait a minute and try again; the login page shows how many seconds are left |
+| Reset email not received | Check the `MAIL_*` settings and the logs for SMTP errors. With `MAIL_MAILER=log`, emails go to `storage/logs` instead of being sent |
+| Reset link points to the wrong domain | Set `APP_URL` to the production domain and run `php artisan optimize` |
+| Code changes not visible after deployment | Reload PHP-FPM (OPcache) and run `php artisan optimize` |
