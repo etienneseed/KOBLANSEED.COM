@@ -92,4 +92,13 @@ class ModerationTest extends TestCase
         $this->actingAs(User::factory()->create())->get(route('dashboard'))->assertDontSee(route('moderation.index'));
         $this->actingAs($this->admin())->get(route('dashboard'))->assertSee(route('moderation.index'));
     }
+
+    public function test_an_emptied_page_redirects_to_the_last_page_with_items(): void
+    {
+        config(['media.per_page' => 2]);
+        Media::factory()->count(2)->pending()->create();
+
+        $this->actingAs($this->admin())->get(route('moderation.index', ['status' => 'pending', 'page' => 2]))
+            ->assertRedirect(route('moderation.index', ['status' => 'pending', 'page' => 1]));
+    }
 }

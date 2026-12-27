@@ -12,18 +12,25 @@ use Illuminate\View\View;
 
 class ModerationController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $status = MediaStatus::tryFrom((string) $request->query('status')) ?? MediaStatus::Pending;
+
+        $media = Media::where('status', $status)
+            ->with('user:id,name,email')
+            ->oldest()
+            ->paginate((int) config('media.per_page'))
+            ->withQueryString();
+
+        // Moderating the last item on a later page empties it; go to the last page that has items.
+        if ($media->isEmpty() && $media->currentPage() > 1) {
+            return redirect($media->url($media->lastPage()));
+        }
 
         return view('media.moderation', [
             'status' => $status,
             'statuses' => MediaStatus::cases(),
-            'media' => Media::where('status', $status)
-                ->with('user:id,name,email')
-                ->oldest()
-                ->paginate((int) config('media.per_page'))
-                ->withQueryString(),
+            'media' => $media,
         ]);
     }
 
