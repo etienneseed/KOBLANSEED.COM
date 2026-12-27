@@ -1,6 +1,6 @@
-@props(['title', 'subtitle' => null])
+@props(['title', 'subtitle' => null, 'icon' => null])
 
-<x-layouts.base :title="$title" body-class="public-body">
+<x-layouts.base :title="$title" :icon="$icon" body-class="public-body">
     <nav class="navbar navbar-expand-md public-navbar" aria-label="Site navigation">
         <div class="container">
             <x-brand.logo variant="header" class="navbar-brand" eager />

@@ -1,4 +1,4 @@
-@props(['title' => null, 'bodyClass' => ''])
+@props(['title' => null, 'bodyClass' => '', 'icon' => null])
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -11,9 +11,15 @@
     <meta name="description" content="Koblanseed.com – Real Estate and Property Platform. Find, buy, rent and invest in property.">
     <meta name="theme-color" content="#01214c">
 
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/branding/favicon-32.png') }}">
-    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/branding/icon-192.png') }}">
+    @if (in_array($icon, ['photos', 'videos'], true))
+        {{-- Photo and video gallery pages have their own tab icons. --}}
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset("images/branding/favicon-{$icon}-32.png") }}">
+        <link rel="icon" type="image/png" sizes="192x192" href="{{ asset("images/branding/favicon-{$icon}-192.png") }}">
+    @else
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/branding/favicon-32.png') }}">
+        <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/branding/icon-192.png') }}">
+    @endif
     <link rel="apple-touch-icon" href="{{ asset('images/branding/apple-touch-icon.png') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">

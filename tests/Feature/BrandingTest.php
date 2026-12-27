@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Media;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class BrandingTest extends TestCase
@@ -56,24 +57,46 @@ class BrandingTest extends TestCase
         }
     }
 
-    public function test_every_page_including_photo_and_video_pages_links_the_favicons(): void
+    public function test_general_pages_use_the_logo_favicon(): void
+    {
+        $user = User::factory()->create();
+
+        foreach ([route('home'), route('login'), route('password.request')] as $url) {
+            $this->assertLogoFavicon($this->get($url)->assertOk());
+        }
+
+        $this->assertLogoFavicon($this->actingAs($user)->get(route('media.index'))->assertOk());
+    }
+
+    public function test_photo_and_video_pages_have_their_own_favicons(): void
     {
         $photo = Media::factory()->create();
         $video = Media::factory()->video()->create();
-        $urls = [
-            route('home'), route('login'), route('gallery.photos'), route('gallery.videos'),
-            route('gallery.photos.show', $photo), route('gallery.videos.show', $video),
-        ];
 
-        foreach ($urls as $url) {
-            $this->get($url)->assertOk()
-                ->assertSee('<link rel="icon" href="'.asset('favicon.ico').'"', false)
-                ->assertSee(asset('images/branding/favicon-32.png'), false)
-                ->assertSee('<link rel="apple-touch-icon" href="'.asset('images/branding/apple-touch-icon.png').'">', false)
-                ->assertSee('<meta name="theme-color" content="#01214c">', false);
+        foreach ([
+            'photos' => [route('gallery.photos'), route('gallery.photos.show', $photo)],
+            'videos' => [route('gallery.videos'), route('gallery.videos.show', $video)],
+        ] as $section => $urls) {
+            foreach ($urls as $url) {
+                $this->get($url)->assertOk()
+                    ->assertSee('<link rel="icon" type="image/png" sizes="32x32" href="'.asset("images/branding/favicon-{$section}-32.png").'">', false)
+                    ->assertSee(asset("images/branding/favicon-{$section}-192.png"), false)
+                    ->assertDontSee(asset('favicon.ico'), false)
+                    ->assertSee('<link rel="apple-touch-icon"', false);
+            }
+
+            foreach ([32, 192] as $size) {
+                $this->assertSame([$size, $size], array_slice(getimagesize(public_path("images/branding/favicon-{$section}-{$size}.png")), 0, 2));
+            }
         }
+    }
 
-        $this->actingAs($photo->user)->get(route('media.index'))->assertSee(asset('images/branding/favicon-32.png'), false);
+    private function assertLogoFavicon(TestResponse $response): void
+    {
+        $response->assertSee('<link rel="icon" href="'.asset('favicon.ico').'"', false)
+            ->assertSee(asset('images/branding/favicon-32.png'), false)
+            ->assertSee('<link rel="apple-touch-icon" href="'.asset('images/branding/apple-touch-icon.png').'">', false)
+            ->assertSee('<meta name="theme-color" content="#01214c">', false);
     }
 
     private function assertAssetsExist(string $html, string $url): void
