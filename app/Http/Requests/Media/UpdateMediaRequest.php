@@ -3,11 +3,14 @@
 namespace App\Http\Requests\Media;
 
 use App\Enums\MediaVisibility;
+use App\Http\Requests\Media\Concerns\ValidatesMediaText;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class UpdateMediaRequest extends FormRequest
 {
+    use ValidatesMediaText;
+
     public function authorize(): bool
     {
         return $this->user()?->can('update', $this->route('media')) ?? false;
@@ -19,8 +22,8 @@ class UpdateMediaRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:2000'],
+            'title' => $this->titleRules(),
+            'description' => $this->descriptionRules(),
             'visibility' => ['required', Rule::enum(MediaVisibility::class)],
         ];
     }

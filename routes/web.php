@@ -17,6 +17,8 @@ Route::get('/', HomeController::class)->name('home');
 
 Route::get('gallery/photos', [GalleryController::class, 'photos'])->name('gallery.photos');
 Route::get('gallery/videos', [GalleryController::class, 'videos'])->name('gallery.videos');
+Route::get('gallery/photos/{media}', [GalleryController::class, 'showPhoto'])->name('gallery.photos.show');
+Route::get('gallery/videos/{media}', [GalleryController::class, 'showVideo'])->name('gallery.videos.show');
 
 Route::get('media/{media}/file', [MediaFileController::class, 'show'])->name('media.file');
 Route::get('media/{media}/thumbnail', [MediaFileController::class, 'thumbnail'])->name('media.thumbnail');

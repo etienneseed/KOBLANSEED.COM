@@ -27,6 +27,8 @@ class MediaUploadController extends Controller
                 'videoKb' => (int) config('media.max_video_kb'),
                 'photosPerUpload' => (int) config('media.max_photos_per_upload'),
                 'photoDimension' => (int) config('media.max_photo_dimension'),
+                'descriptionMax' => (int) config('media.description_max_length'),
+                'descriptionRequired' => (bool) config('media.description_required'),
             ],
             'visibilities' => MediaVisibility::cases(),
         ]);
@@ -76,7 +78,7 @@ class MediaUploadController extends Controller
         $name = Str::of(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME))
             ->replace(['_', '-'], ' ')
             ->squish()
-            ->limit(120, '')
+            ->limit(255, '')
             ->toString();
 
         return $name !== '' ? $name : 'Untitled photo';

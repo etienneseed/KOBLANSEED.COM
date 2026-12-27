@@ -31,7 +31,8 @@
                             <label for="photos" class="form-label">Photos</label>
                             <input type="file" id="photos" name="photos[]" class="form-control" multiple required
                                    accept="image/jpeg,image/png,image/webp" data-photo-input
-                                   data-max-files="{{ $limits['photosPerUpload'] }}" data-max-kb="{{ $limits['photoKb'] }}">
+                                   data-max-files="{{ $limits['photosPerUpload'] }}" data-max-kb="{{ $limits['photoKb'] }}"
+                                   data-description-max="{{ $limits['descriptionMax'] }}" @if ($limits['descriptionRequired']) data-description-required @endif>
                             <div class="form-text">
                                 JPG, PNG or WEBP, up to {{ \Illuminate\Support\Number::fileSize($limits['photoKb'] * 1024) }} and
                                 {{ $limits['photoDimension'] }}&times;{{ $limits['photoDimension'] }} pixels each.
@@ -65,8 +66,9 @@
 
                         <video class="media-video video-preview d-none mb-3" controls muted playsinline data-video-preview aria-label="Selected video preview"></video>
 
-                        <x-form.input name="title" label="Title" maxlength="120" required />
-                        <x-media.textarea name="description" label="Description (optional)" maxlength="2000" />
+                        <x-form.input name="title" label="Title" maxlength="255" required />
+                        <x-media.textarea name="description" :label="$limits['descriptionRequired'] ? 'Description' : 'Description (optional)'"
+                                          :required="$limits['descriptionRequired']" />
                         <x-media.visibility-select :visibilities="$visibilities" id="video-visibility" />
                         <x-media.upload-feedback />
 

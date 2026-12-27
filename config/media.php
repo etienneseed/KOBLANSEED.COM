@@ -22,6 +22,10 @@ return [
     // Uploads allowed per user per minute.
     'uploads_per_minute' => (int) env('MEDIA_UPLOADS_PER_MINUTE', 10),
 
+    // Media descriptions: optional unless MEDIA_DESCRIPTION_REQUIRED=true, up to this many characters.
+    'description_required' => (bool) env('MEDIA_DESCRIPTION_REQUIRED', false),
+    'description_max_length' => (int) env('MEDIA_DESCRIPTION_MAX_LENGTH', 2000),
+
     'thumbnail_width' => 600,
 
     // Optional path to ffmpeg for video thumbnails, e.g. /usr/bin/ffmpeg. Leave empty to skip them.

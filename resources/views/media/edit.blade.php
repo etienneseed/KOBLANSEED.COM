@@ -6,8 +6,9 @@
                     <form method="POST" action="{{ route('media.update', $media) }}" novalidate>
                         @csrf
                         @method('PUT')
-                        <x-form.input name="title" label="Title" :value="$media->title" maxlength="120" required />
-                        <x-media.textarea name="description" label="Description (optional)" :value="$media->description" maxlength="2000" />
+                        <x-form.input name="title" label="Title" :value="$media->title" maxlength="255" required />
+                        <x-media.textarea name="description" :label="config('media.description_required') ? 'Description' : 'Description (optional)'"
+                                          :value="$media->description" :required="config('media.description_required')" />
                         <x-media.visibility-select :visibilities="$visibilities" :selected="$media->visibility->value" />
                         <p class="small text-muted">Changing the title or description sends the upload back for review before it appears publicly.</p>
                         <div class="d-flex gap-2">

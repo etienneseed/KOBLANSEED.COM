@@ -3,11 +3,14 @@
 namespace App\Http\Requests\Media;
 
 use App\Enums\MediaVisibility;
+use App\Http\Requests\Media\Concerns\ValidatesMediaText;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StorePhotosRequest extends FormRequest
 {
+    use ValidatesMediaText;
+
     public function authorize(): bool
     {
         return $this->user() !== null;
@@ -27,10 +30,13 @@ class StorePhotosRequest extends FormRequest
                 'bail', 'required', 'file', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp',
                 'max:'.(int) config('media.max_photo_kb'), "dimensions:max_width={$dimension},max_height={$dimension}",
             ],
+            // Titles default to the file name when left empty.
             'titles' => ['nullable', 'array'],
-            'titles.*' => ['nullable', 'string', 'max:120'],
-            'descriptions' => ['nullable', 'array'],
-            'descriptions.*' => ['nullable', 'string', 'max:2000'],
+            'titles.*' => $this->titleRules(required: false),
+            'descriptions' => config('media.description_required')
+                ? ['required', 'array', 'size:'.count((array) $this->file('photos'))]
+                : ['nullable', 'array'],
+            'descriptions.*' => $this->descriptionRules(),
             'visibility' => ['required', Rule::enum(MediaVisibility::class)],
         ];
     }

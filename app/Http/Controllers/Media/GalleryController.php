@@ -20,6 +20,24 @@ class GalleryController extends Controller
         return view('gallery.videos', ['videos' => $this->publicMedia(MediaType::Video)]);
     }
 
+    public function showPhoto(Media $media): View
+    {
+        return $this->show($media, MediaType::Photo);
+    }
+
+    public function showVideo(Media $media): View
+    {
+        return $this->show($media, MediaType::Video);
+    }
+
+    private function show(Media $media, MediaType $type): View
+    {
+        // Only approved public media of the matching type; anything else is indistinguishable from a missing page.
+        abort_unless($media->isPubliclyVisible() && $media->media_type === $type, 404);
+
+        return view('gallery.show', ['media' => $media->load('user:id,name')]);
+    }
+
     /**
      * @return LengthAwarePaginator<int, Media>
      */

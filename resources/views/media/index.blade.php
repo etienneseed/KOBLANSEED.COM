@@ -25,6 +25,7 @@
                         <x-media.preview :media="$item" />
                         <div class="card-body d-flex flex-column">
                             <h2 class="h6 mb-1 text-truncate" title="{{ $item->title }}">{{ $item->title }}</h2>
+                            <x-media.description-preview :media="$item" empty="No description" class="mb-2" />
                             <div class="small text-muted mb-2">
                                 {{ ucfirst($item->media_type->value) }} · {{ \Illuminate\Support\Number::fileSize($item->file_size) }} ·
                                 <time datetime="{{ $item->created_at->toIso8601String() }}">{{ $item->created_at->format('M j, Y') }}</time>

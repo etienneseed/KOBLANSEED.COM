@@ -3,11 +3,14 @@
 namespace App\Http\Requests\Media;
 
 use App\Enums\MediaVisibility;
+use App\Http\Requests\Media\Concerns\ValidatesMediaText;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreVideoRequest extends FormRequest
 {
+    use ValidatesMediaText;
+
     public function authorize(): bool
     {
         return $this->user() !== null;
@@ -24,8 +27,8 @@ class StoreVideoRequest extends FormRequest
                 'bail', 'required', 'file', 'mimes:mp4,webm', 'mimetypes:video/mp4,video/webm',
                 'max:'.(int) config('media.max_video_kb'),
             ],
-            'title' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:2000'],
+            'title' => $this->titleRules(),
+            'description' => $this->descriptionRules(),
             'visibility' => ['required', Rule::enum(MediaVisibility::class)],
         ];
     }

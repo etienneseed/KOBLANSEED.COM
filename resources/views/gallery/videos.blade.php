@@ -8,13 +8,13 @@
                     <article class="card h-100">
                         <x-media.video-player :video="$video" />
                         <div class="card-body">
-                            <h2 class="h6 mb-1 text-truncate" title="{{ $video->title }}">{{ $video->title }}</h2>
+                            <h2 class="h6 mb-1 text-truncate" title="{{ $video->title }}">
+                                <a href="{{ route('gallery.videos.show', $video) }}" class="text-body">{{ $video->title }}</a>
+                            </h2>
+                            <x-media.description-preview :media="$video" />
                             <div class="small text-muted">
                                 {{ $video->user->name }} · <time datetime="{{ $video->created_at->toIso8601String() }}">{{ $video->created_at->format('M j, Y') }}</time>
                             </div>
-                            @if ($video->description)
-                                <p class="small mb-0 mt-2">{{ $video->description }}</p>
-                            @endif
                         </div>
                     </article>
                 </div>

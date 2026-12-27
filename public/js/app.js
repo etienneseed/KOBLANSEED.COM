@@ -57,7 +57,7 @@ document.addEventListener('submit', (event) => {
 
 const formatSize = (bytes) => (bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`);
 
-const titleFromFilename = (name) => name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 120);
+const titleFromFilename = (name) => name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 255);
 
 const createElement = (tag, attributes = {}, text = '') => {
     const element = document.createElement(tag);
@@ -76,6 +76,7 @@ document.querySelectorAll('[data-photo-input]').forEach((input) => {
     const maxFiles = Number(input.dataset.maxFiles);
     const maxBytes = Number(input.dataset.maxKb) * 1024;
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    const descriptionRequired = input.hasAttribute('data-description-required');
 
     input.addEventListener('change', () => {
         container.querySelectorAll('img').forEach((img) => URL.revokeObjectURL(img.src));
@@ -103,13 +104,22 @@ document.querySelectorAll('[data-photo-input]').forEach((input) => {
 
             const titleId = `photo-title-${index}`;
             card.append(createElement('label', { class: 'form-label small mt-2 mb-1', for: titleId }, 'Title'));
-            const title = createElement('input', { type: 'text', class: 'form-control form-control-sm', id: titleId, name: 'titles[]', maxlength: '120' });
+            const title = createElement('input', { type: 'text', class: 'form-control form-control-sm', id: titleId, name: 'titles[]', maxlength: '255' });
             title.value = titleFromFilename(file.name);
             card.append(title);
 
             const descriptionId = `photo-description-${index}`;
-            card.append(createElement('label', { class: 'form-label small mt-2 mb-1', for: descriptionId }, 'Description (optional)'));
-            card.append(createElement('textarea', { class: 'form-control form-control-sm', id: descriptionId, name: 'descriptions[]', rows: '2', maxlength: '2000' }));
+            card.append(createElement('label', { class: 'form-label small mt-2 mb-1', for: descriptionId }, descriptionRequired ? 'Description' : 'Description (optional)'));
+            const description = createElement('textarea', {
+                class: 'form-control form-control-sm',
+                id: descriptionId,
+                name: 'descriptions[]',
+                rows: '3',
+                maxlength: input.dataset.descriptionMax,
+                placeholder: 'Write a description about this photo or video...',
+            });
+            description.required = descriptionRequired;
+            card.append(description);
 
             column.append(card);
             container.append(column);

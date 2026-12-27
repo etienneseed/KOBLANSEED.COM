@@ -3,12 +3,12 @@
 <div class="media-grid">
     @foreach ($photos as $photo)
         <figure class="media-card card">
-            <button type="button" class="media-thumb" data-lightbox-src="{{ $photo->fileUrl() }}"
-                    data-lightbox-title="{{ $photo->title }}" aria-label="View larger: {{ $photo->title }}">
+            <a href="{{ route('gallery.photos.show', $photo) }}" class="media-thumb" aria-label="View {{ $photo->title }}">
                 <img src="{{ $photo->thumbnailUrl() }}" alt="{{ $photo->title }}" loading="lazy" decoding="async">
-            </button>
+            </a>
             <figcaption class="card-body">
-                <div class="fw-semibold text-truncate" title="{{ $photo->title }}">{{ $photo->title }}</div>
+                <a href="{{ route('gallery.photos.show', $photo) }}" class="d-block fw-semibold text-body text-truncate" title="{{ $photo->title }}">{{ $photo->title }}</a>
+                <x-media.description-preview :media="$photo" />
                 <div class="small text-muted text-truncate">
                     {{ $photo->user->name }} · <time datetime="{{ $photo->created_at->toIso8601String() }}">{{ $photo->created_at->format('M j, Y') }}</time>
                 </div>

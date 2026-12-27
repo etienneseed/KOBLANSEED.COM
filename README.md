@@ -95,6 +95,7 @@ All settings come from environment variables in `.env`. `.env` is ignored by git
 - **Photos:** JPG, PNG or WEBP, up to `MEDIA_MAX_PHOTO_KB` (default 10 MB) and `MEDIA_MAX_PHOTO_DIMENSION` pixels (default 6000) per side, and at most `MEDIA_MAX_PHOTOS_PER_UPLOAD` (default 10) per upload.
 - **Videos:** MP4 or WEBM, up to `MEDIA_MAX_VIDEO_KB` (default 100 MB).
 - **Content checks:** the type is checked from the file's contents, not its name or the browser's claim. PHP, HTML, JavaScript, SVG, GIF and all other types are rejected.
+- **Titles and descriptions:** every upload has a title (up to 255 characters) and a description. Descriptions are optional unless `MEDIA_DESCRIPTION_REQUIRED=true`, and can be up to `MEDIA_DESCRIPTION_MAX_LENGTH` characters (default 2000).
 - **Rate limit:** each user can upload `MEDIA_UPLOADS_PER_MINUTE` times a minute (default 10).
 
 ### Thumbnails
