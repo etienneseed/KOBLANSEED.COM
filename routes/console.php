@@ -13,7 +13,7 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Artisan::command('user:create', function () {
+Artisan::command('user:create {--admin : Give the user administrator (media moderation) access}', function () {
     // Never echo the password if the terminal can't hide input, and keep it exactly as typed
     // (spaces included), minus the line ending from pressing Enter.
     $askSecret = fn (string $label): string => (string) preg_replace('/\r?\n\z/', '', (string) $this->output->askQuestion(
@@ -41,9 +41,29 @@ Artisan::command('user:create', function () {
         return 1;
     }
 
-    User::create($validator->safe()->only(['name', 'email', 'password']));
+    $user = User::create($validator->safe()->only(['name', 'email', 'password']));
 
-    $this->info("Created user {$input['email']}.");
+    if ($this->option('admin')) {
+        $user->forceFill(['is_admin' => true])->save();
+    }
+
+    $this->info(($this->option('admin') ? 'Created administrator ' : 'Created user ').$input['email'].'.');
 
     return 0;
 })->purpose('Create a user account (the application has no public registration)');
+
+Artisan::command('user:admin {email} {--revoke : Remove administrator access instead}', function (string $email) {
+    $user = User::firstWhere('email', Str::lower(trim($email)));
+
+    if ($user === null) {
+        $this->error("No user has the email address {$email}.");
+
+        return 1;
+    }
+
+    $user->forceFill(['is_admin' => ! $this->option('revoke')])->save();
+
+    $this->info($user->is_admin ? "{$user->email} is now an administrator." : "{$user->email} is no longer an administrator.");
+
+    return 0;
+})->purpose('Grant or revoke administrator (media moderation) access');
