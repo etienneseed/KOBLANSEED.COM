@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -31,14 +32,40 @@ class AuthenticationTest extends TestCase
         $this->assertNotSame($before, session()->getId());
     }
 
-    public function test_remember_me_sets_remember_token(): void
+    public function test_remember_me_sets_a_remember_cookie(): void
     {
         $user = User::factory()->create(['remember_token' => null]);
 
         $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password', 'remember' => '1'])
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('dashboard'))
+            ->assertCookie(Auth::guard('web')->getRecallerName());
 
         $this->assertNotNull($user->fresh()->remember_token);
+    }
+
+    public function test_login_without_remember_me_does_not_set_a_remember_cookie(): void
+    {
+        $user = User::factory()->create(['remember_token' => null]);
+
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+            ->assertRedirect(route('dashboard'))
+            ->assertCookieMissing(Auth::guard('web')->getRecallerName());
+
+        $this->assertNull($user->fresh()->remember_token);
+    }
+
+    public function test_remember_cookie_authenticates_a_new_session(): void
+    {
+        $user = User::factory()->create();
+        $user->setRememberToken('remember-token-value');
+        $user->save();
+
+        $this->withCookie(
+            Auth::guard('web')->getRecallerName(),
+            $user->getAuthIdentifier().'|remember-token-value|'.$user->getAuthPassword()
+        )->get(route('dashboard'))->assertOk();
+
+        $this->assertAuthenticatedAs($user);
     }
 
     public function test_login_redirects_to_intended_page(): void
@@ -82,8 +109,21 @@ class AuthenticationTest extends TestCase
         $this->post(route('login.store'), [])
             ->assertSessionHasErrors(['email', 'password']);
 
-        $this->post(route('login.store'), ['email' => 'not-an-email', 'password' => 'x'])
-            ->assertSessionHasErrors(['email']);
+        $this->assertGuest();
+    }
+
+    public function test_login_rejects_invalid_email_format(): void
+    {
+        User::factory()->create();
+
+        $this->from(route('login'))
+            ->post(route('login.store'), ['email' => 'not-an-email', 'password' => 'password'])
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors(['email' => 'The email field must be a valid email address.'])
+            ->assertSessionDoesntHaveErrors('password');
+
+        $this->assertGuest();
+        $this->getWithSession(route('login'))->assertSee('The email field must be a valid email address.');
     }
 
     public function test_login_is_rate_limited_after_too_many_failed_attempts(): void
