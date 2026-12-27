@@ -29,6 +29,18 @@ class ProductionReadinessTest extends TestCase
         $this->assertTrue(Hash::check('Secret12345', $user->password));
     }
 
+    public function test_user_create_command_keeps_spaces_in_passwords(): void
+    {
+        $this->artisan('user:create')
+            ->expectsQuestion('Name', 'Spacey')
+            ->expectsQuestion('Email address', 'spacey@example.com')
+            ->expectsQuestion('Password', ' Secret12345 ')
+            ->expectsQuestion('Confirm password', ' Secret12345 ')
+            ->assertSuccessful();
+
+        $this->assertTrue(Hash::check(' Secret12345 ', User::firstWhere('email', 'spacey@example.com')->password));
+    }
+
     public function test_user_create_command_rejects_weak_passwords_and_duplicate_emails(): void
     {
         User::factory()->create(['email' => 'taken@example.com']);

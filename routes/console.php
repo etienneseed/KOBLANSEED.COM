@@ -7,17 +7,23 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Symfony\Component\Console\Question\Question;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
 Artisan::command('user:create', function () {
+    // Never echo the password if the terminal can't hide input, and keep it exactly as typed.
+    $askSecret = fn (string $label): string => (string) $this->output->askQuestion(
+        (new Question($label))->setHidden(true)->setHiddenFallback(false)->setTrimmable(false)
+    );
+
     $input = [
         'name' => trim((string) $this->ask('Name')),
         'email' => Str::lower(trim((string) $this->ask('Email address'))),
-        'password' => (string) $this->secret('Password'),
-        'password_confirmation' => (string) $this->secret('Confirm password'),
+        'password' => $askSecret('Password'),
+        'password_confirmation' => $askSecret('Confirm password'),
     ];
 
     $validator = Validator::make($input, [
