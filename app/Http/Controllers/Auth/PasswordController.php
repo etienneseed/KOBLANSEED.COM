@@ -28,6 +28,8 @@ class PasswordController extends Controller
             'remember_token' => Str::random(60),
         ])->save();
 
+        // Other devices' sessions are now invalid; remove them (and this one's old ID) from storage.
+        $request->user()->deleteSessions();
         $request->session()->regenerate();
 
         return redirect()->route('password.edit')->with('success', 'Your password has been updated.');

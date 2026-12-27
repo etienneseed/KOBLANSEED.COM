@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Notifications\Auth\ResetPasswordNotification;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -267,5 +268,21 @@ class PasswordResetTest extends TestCase
         ])->assertRedirect(route('login'));
 
         $this->assertTrue(Hash::check('NewPassword123', $user->fresh()->password));
+    }
+
+    public function test_stored_sessions_are_cleared_when_the_password_is_reset(): void
+    {
+        config(['session.driver' => 'database']);
+        $user = User::factory()->create();
+        DB::table('sessions')->insert(['id' => 'old-device', 'user_id' => $user->id, 'payload' => '', 'last_activity' => now()->getTimestamp()]);
+
+        $this->post(route('password.store'), [
+            'token' => Password::broker()->createToken($user),
+            'email' => $user->email,
+            'password' => 'NewPassword123',
+            'password_confirmation' => 'NewPassword123',
+        ])->assertRedirect(route('login'));
+
+        $this->assertDatabaseMissing('sessions', ['id' => 'old-device']);
     }
 }
