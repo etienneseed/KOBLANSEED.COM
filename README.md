@@ -66,7 +66,7 @@ All settings come from environment variables in `.env`. `.env` is ignored by git
 |---|---|
 | `APP_ENV`, `APP_DEBUG` | `local`/`true` for development; `production`/`false` on a live server |
 | `APP_KEY` | Encryption key. Generate once with `php artisan key:generate` and keep it stable |
-| `APP_URL` | The public address. Reset-email links and redirects use it in production |
+| `APP_URL` | The public address. In production, requests for any other domain are rejected, and links use `https://` when it does |
 | `DB_*` | MySQL host, port, database, user and password |
 | `SESSION_*` | Database sessions, encrypted, 120-minute lifetime. Cookies are HTTPS-only automatically when `APP_URL` starts with `https://` |
 | `MAIL_*` | Mail transport. `log` writes emails to `storage/logs`; `smtp` sends them |
@@ -240,7 +240,8 @@ server {
 
 - **Apache:** point `DocumentRoot` at `public/` with `AllowOverride All`. The included `public/.htaccess` handles the routing.
 - **Certificates:** get a free TLS certificate from Let's Encrypt, for example with `certbot`.
-- **Load balancers and proxies:** if HTTPS ends at a load balancer or proxy, the app still builds every link from `APP_URL`, and it forces `https` in production when `APP_URL` starts with `https://`.
+- **Load balancers and proxies:** if HTTPS ends at a load balancer or proxy, the app still generates `https://` links in production when `APP_URL` starts with `https://`. The proxy must pass the original `Host` header.
+- **One host only:** serve the site on the `APP_URL` host and redirect any other name (such as `www.`) to it, so the session cookie and reset links always use the same domain.
 
 ### 10. Configure email
 
@@ -323,5 +324,5 @@ Run these checks after each deployment:
 | `400 Bad Request` / host not trusted | The request's domain doesn't match `APP_URL`. Fix `APP_URL` or the DNS/proxy `Host` header |
 | `429 Too Many Requests` | A rate limit was hit. Wait a minute and try again; the login page shows how many seconds are left |
 | Reset email not received | Check the `MAIL_*` settings and the logs for SMTP errors. With `MAIL_MAILER=log`, emails go to `storage/logs` instead of being sent |
-| Reset link points to the wrong domain | Set `APP_URL` to the production domain and run `php artisan optimize` |
+| Reset link points to the wrong domain | Set `APP_URL` to the production domain, make sure the proxy passes the original `Host` header, and run `php artisan optimize` |
 | Code changes not visible after deployment | Reload PHP-FPM (OPcache) and run `php artisan optimize` |

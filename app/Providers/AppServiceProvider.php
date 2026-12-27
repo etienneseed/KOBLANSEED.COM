@@ -22,14 +22,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // In production, generated links (including password reset emails) always use APP_URL,
-        // even behind a proxy or load balancer that terminates HTTPS.
-        if ($this->app->isProduction()) {
-            URL::forceRootUrl(config('app.url'));
-
-            if (str_starts_with((string) config('app.url'), 'https://')) {
-                URL::forceScheme('https');
-            }
+        // Generate https:// links (including password reset emails) in production even behind a
+        // proxy that terminates HTTPS. The host is already limited to APP_URL's domain by trustHosts().
+        if ($this->app->isProduction() && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
         }
 
         Password::defaults(fn () => Password::min(8)->letters()->mixedCase()->numbers()->rules([
