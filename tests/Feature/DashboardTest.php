@@ -72,4 +72,16 @@ class DashboardTest extends TestCase
     {
         $this->post(route('logout'))->assertRedirect(route('login'));
     }
+
+    public function test_authenticated_pages_are_not_stored_by_the_browser(): void
+    {
+        $user = User::factory()->create();
+
+        foreach ([route('dashboard'), route('password.edit')] as $url) {
+            $cacheControl = $this->actingAs($user)->get($url)->assertOk()->headers->get('Cache-Control');
+
+            $this->assertStringContainsString('no-store', $cacheControl);
+            $this->assertStringContainsString('private', $cacheControl);
+        }
+    }
 }
