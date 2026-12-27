@@ -131,13 +131,14 @@ Fill in `APP_URL` (your `https://` domain), the `DB_*` values and the `MAIL_*` v
 
 ### 4. Set file permissions
 
-The web server user (`www-data` below) only needs to write to `storage` and `bootstrap/cache`:
+Run Artisan and Composer as the deploy user (`deploy` below). The web server user (`www-data`) only needs to write to `storage` and `bootstrap/cache`. The setgid bit (`g+s`) makes files the deploy user creates there, such as the cached config, belong to the `www-data` group, so the web server can still read them after `chmod 640`:
 
 ```sh
 sudo chown -R deploy:www-data /var/www/koblanseed
 sudo find /var/www/koblanseed -type f -exec chmod 644 {} \;
 sudo find /var/www/koblanseed -type d -exec chmod 755 {} \;
 sudo chmod -R ug+rwX storage bootstrap/cache
+sudo find storage bootstrap/cache -type d -exec chmod g+s {} \;
 sudo chmod 640 .env
 ```
 
