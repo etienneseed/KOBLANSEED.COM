@@ -17,4 +17,8 @@
 
         <x-button block icon="bi-box-arrow-in-right">Log in</x-button>
     </form>
+
+    <x-slot:footer>
+        Don't have an account? <a href="{{ route('register') }}">Sign up</a>
+    </x-slot:footer>
 </x-layouts.guest>

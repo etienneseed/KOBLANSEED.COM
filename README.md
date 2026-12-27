@@ -2,10 +2,11 @@
 
 Koblanseed is a Laravel web application with secure user authentication, a protected dashboard and a moderated photo and video gallery. Signed-in users can upload and manage photos and videos, view their account, change their password and sign out. Visitors can browse approved public photos and videos without an account.
 
-There is no public registration. Accounts are created by an administrator with `php artisan user:create`.
+Visitors can create a standard account on the **Sign up** page (`/register`). Administrators are never created through sign-up; use `php artisan user:create --admin` or `php artisan user:admin <email>`.
 
 ## Features
 
+- **Sign up:** name, email and password, using the same password rules as password changes. Emails must be unique, new accounts are signed in straight away, and one IP address can submit the form at most 6 times a minute.
 - **Login and logout:** email and password login, "Remember me", session regeneration on login, and full session invalidation on logout.
 - **Brute-force protection:** 5 failed attempts per email and IP address, and 20 login attempts per minute per IP address.
 - **Forgot and reset password:** Laravel's password broker. Links are single-use and expire after 60 minutes, and responses never reveal whether an email is registered.
@@ -123,7 +124,7 @@ If you lower these, lower the matching `MEDIA_*` values too. An upload larger th
 
 ### Administrators
 
-There is no public registration, and new users are never administrators.
+Accounts created on the sign-up page are never administrators.
 
 ```sh
 php artisan user:create --admin            # create an administrator
