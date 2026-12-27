@@ -1,9 +1,6 @@
 <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="appSidebar" aria-labelledby="appSidebarLabel">
     <div class="sidebar-header">
-        <a href="{{ route('dashboard') }}" class="sidebar-brand" id="appSidebarLabel">
-            <x-app.logo />
-            <span>{{ config('app.name') }}</span>
-        </a>
+        <x-brand.logo variant="sidebar" class="sidebar-brand" id="appSidebarLabel" eager />
         <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas"
                 data-bs-target="#appSidebar" aria-label="Close menu"></button>
     </div>

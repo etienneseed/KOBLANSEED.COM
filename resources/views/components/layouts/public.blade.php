@@ -3,10 +3,7 @@
 <x-layouts.base :title="$title" body-class="public-body">
     <nav class="navbar navbar-expand-md public-navbar" aria-label="Site navigation">
         <div class="container">
-            <a class="navbar-brand sidebar-brand" href="{{ route('home') }}">
-                <x-app.logo />
-                <span>{{ config('app.name') }}</span>
-            </a>
+            <x-brand.logo variant="header" class="navbar-brand" eager />
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav"
                     aria-controls="publicNav" aria-expanded="false" aria-label="Toggle navigation">
                 <i class="bi bi-list" aria-hidden="true"></i>
@@ -52,9 +49,7 @@
         </div>
     </main>
 
-    <footer class="app-footer text-center">
-        &copy; {{ now()->year }} {{ config('app.name') }}
-    </footer>
+    <x-brand.footer />
 
     <x-media.lightbox />
 </x-layouts.base>
