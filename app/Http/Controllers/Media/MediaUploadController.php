@@ -40,7 +40,7 @@ class MediaUploadController extends Controller
 
         $items = collect($request->file('photos'))->values()->map(fn (UploadedFile $file, int $i) => [$file, [
             'title' => trim((string) $request->input("titles.{$i}")) ?: $this->titleFromFilename($file),
-            'description' => $request->input("descriptions.{$i}"),
+            'description' => $request->input("descriptions.{$i}") ?: $request->input('description'),
             'visibility' => $visibility,
         ]])->all();
 

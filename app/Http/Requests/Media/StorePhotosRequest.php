@@ -33,10 +33,16 @@ class StorePhotosRequest extends FormRequest
             // Titles default to the file name when left empty.
             'titles' => ['nullable', 'array'],
             'titles.*' => $this->titleRules(required: false),
+            // One description per photo (added by JavaScript), or a single "description" for all of
+            // them, which is the only field the form shows without JavaScript.
             'descriptions' => config('media.description_required')
-                ? ['required', 'array', 'size:'.count((array) $this->file('photos'))]
+                ? ['required_without:description', 'array', 'size:'.count((array) $this->file('photos'))]
                 : ['nullable', 'array'],
             'descriptions.*' => $this->descriptionRules(),
+            'description' => [
+                ...(config('media.description_required') ? ['required_without:descriptions'] : []),
+                ...array_replace($this->descriptionRules(), [0 => 'nullable']),
+            ],
             'visibility' => ['required', Rule::enum(MediaVisibility::class)],
         ];
     }

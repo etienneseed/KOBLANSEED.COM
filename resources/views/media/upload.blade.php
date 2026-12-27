@@ -42,6 +42,12 @@
 
                         <div class="row g-3 mb-3" data-photo-previews aria-live="polite"></div>
 
+                        <noscript>
+                            <x-media.textarea name="description" id="photos-description" :value="null"
+                                              :label="$limits['descriptionRequired'] ? 'Description for these photos' : 'Description for these photos (optional)'"
+                                              :required="$limits['descriptionRequired']" />
+                        </noscript>
+
                         <x-media.visibility-select :visibilities="$visibilities" id="photo-visibility" />
                         <x-media.upload-feedback />
 

@@ -217,4 +217,25 @@ class DescriptionTest extends TestCase
 
         $this->assertSame('Original', $media->refresh()->description);
     }
+
+    public function test_photos_uploaded_without_javascript_can_share_one_description(): void
+    {
+        config(['media.description_required' => true]);
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(route('media.create'))->assertSee('<noscript>', false)->assertSee('id="photos-description"', false);
+
+        $this->actingAs($user)->post(route('media.photos.store'), [
+            'photos' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')],
+            'visibility' => 'public',
+        ])->assertSessionHasErrors(['description', 'descriptions']);
+
+        $this->actingAs($user)->post(route('media.photos.store'), [
+            'photos' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')],
+            'description' => 'Shared words',
+            'visibility' => 'public',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame(['Shared words', 'Shared words'], Media::pluck('description')->all());
+    }
 }
