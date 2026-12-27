@@ -75,4 +75,15 @@ class MediaFileTest extends TestCase
     {
         $this->get(route('media.thumbnail', Media::factory()->create()))->assertNotFound();
     }
+
+    public function test_public_files_must_be_revalidated_so_revoking_access_takes_effect(): void
+    {
+        $media = $this->mediaWithFile();
+
+        $this->get(route('media.file', $media))->assertOk()->assertHeader('Cache-Control', 'no-cache, public');
+
+        $media->forceFill(['visibility' => 'private'])->save();
+
+        $this->get(route('media.file', $media))->assertNotFound();
+    }
 }

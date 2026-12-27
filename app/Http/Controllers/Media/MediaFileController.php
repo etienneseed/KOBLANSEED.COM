@@ -37,7 +37,9 @@ class MediaFileController extends Controller
                 'Content-Type' => $mimeType,
                 'Content-Security-Policy' => "default-src 'none'; media-src 'self'; img-src 'self'; sandbox",
             ]);
-            $response->headers->set('Cache-Control', $media->isPubliclyVisible() ? 'public, max-age=300' : 'private, no-store');
+            // no-cache: caches must recheck with the app each time, so making media private
+            // or rejecting it takes effect immediately.
+            $response->headers->set('Cache-Control', $media->isPubliclyVisible() ? 'public, no-cache' : 'private, no-store');
 
             return $response;
         }
